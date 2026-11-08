@@ -1,6 +1,7 @@
-import { Linking, Modal, StyleSheet, View } from 'react-native';
+import { Linking, Modal, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
+import { IconButton } from '@/components/ui';
 import { useI18n } from '@/lib/i18n';
 import { colors } from '@/theme';
 
@@ -95,6 +96,17 @@ export function RazorpayCheckout({
   return (
     <Modal visible animationType="slide" onRequestClose={() => onResult({ type: 'dismiss' })}>
       <SafeAreaView style={styles.fill}>
+        {/* iOS has no back button, so this is the way out of a stalled bank page.
+            If a payment did go through, the webhook still settles it. */}
+        <View style={styles.header}>
+          <IconButton
+            icon="close"
+            size={36}
+            background={colors.line}
+            accessibilityLabel={t('common.actions.close')}
+            onPress={() => onResult({ type: 'dismiss' })}
+          />
+        </View>
         <View style={styles.fill}>
           <WebView
             originWhitelist={['*']}
@@ -103,6 +115,9 @@ export function RazorpayCheckout({
             javaScriptEnabled
             domStorageEnabled
             setSupportMultipleWindows={false}
+            // iOS blocks script-opened windows by default, and bank pages use them.
+            // With no onOpenWindow handler they load in this same WebView.
+            javaScriptCanOpenWindowsAutomatically={Platform.OS === 'ios'}
             // UPI apps and bank pages open outside the WebView.
             onShouldStartLoadWithRequest={(req) => {
               const url = req.url;
@@ -127,4 +142,7 @@ export function RazorpayCheckout({
   );
 }
 
-const styles = StyleSheet.create({ fill: { flex: 1, backgroundColor: colors.background } });
+const styles = StyleSheet.create({
+  fill: { flex: 1, backgroundColor: colors.background },
+  header: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 12, paddingVertical: 8 },
+});

@@ -250,6 +250,7 @@ export function IconButton({
   background = colors.card,
   size = 40,
   badge,
+  accessibilityLabel,
 }: {
   icon: IconName;
   onPress?: () => void;
@@ -257,11 +258,14 @@ export function IconButton({
   background?: string;
   size?: number;
   badge?: boolean;
+  accessibilityLabel?: string;
 }) {
   return (
     <Pressable
       onPress={onPress}
       hitSlop={6}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       style={({ pressed }) => [
         {
           width: size,

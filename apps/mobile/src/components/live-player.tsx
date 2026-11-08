@@ -24,6 +24,7 @@ export function LivePlayer({ url }: { url: string }) {
         <WebView
           source={{ uri: toEmbedUrl(url) }}
           allowsFullscreenVideo
+          allowsInlineMediaPlayback
           mediaPlaybackRequiresUserAction={false}
           javaScriptEnabled
           domStorageEnabled

@@ -766,7 +766,10 @@ password) and land on their own tabs.
 - Pandit: assigned bookings (accept, schedule, start, complete with a video
   link), earnings + weekly settlements, availability toggle.
 - Razorpay Standard Checkout runs inside a WebView (`src/components/razorpay-checkout.tsx`),
-  so no native payment SDK is needed; UPI app links are handed to Android.
+  so no native payment SDK is needed; UPI app links are handed to the OS.
+- The login screen offers email only unless a build sets
+  `EXPO_PUBLIC_PHONE_LOGIN_ENABLED=true`. Set it to match the API's
+  `PHONE_LOGIN_ENABLED`, which refuses SMS codes when off.
 - API base URL comes from `app.json` → `extra.apiUrl` (production
   `https://poozari.com/api`). Point a dev build at a local API with
   `EXPO_PUBLIC_API_URL`: `http://10.0.2.2:4000/api` on the Android emulator,

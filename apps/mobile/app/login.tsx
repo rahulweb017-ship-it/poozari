@@ -12,13 +12,16 @@ import { colors, fonts, radius } from '@/theme';
 
 type Channel = 'phone' | 'email';
 
+// Must match the API's PHONE_LOGIN_ENABLED, which refuses SMS codes unless it is on.
+const PHONE_LOGIN_ENABLED = process.env.EXPO_PUBLIC_PHONE_LOGIN_ENABLED === 'true';
+
 export default function LoginScreen() {
   const { login } = useAuth();
   const { t } = useI18n();
   const { next } = useLocalSearchParams<{ next?: string }>();
 
   const [usePassword, setUsePassword] = useState(false);
-  const [channel, setChannel] = useState<Channel>('phone');
+  const [channel, setChannel] = useState<Channel>(PHONE_LOGIN_ENABLED ? 'phone' : 'email');
   const [step, setStep] = useState<'identify' | 'code'>('identify');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -156,17 +159,19 @@ export default function LoginScreen() {
         </T>
       </View>
 
-      <Segmented<Channel>
-        options={[
-          { value: 'phone', label: t('auth.login.tabMobile') },
-          { value: 'email', label: t('auth.login.tabEmail') },
-        ]}
-        value={channel}
-        onChange={(c) => {
-          setChannel(c);
-          reset();
-        }}
-      />
+      {PHONE_LOGIN_ENABLED ? (
+        <Segmented<Channel>
+          options={[
+            { value: 'phone', label: t('auth.login.tabMobile') },
+            { value: 'email', label: t('auth.login.tabEmail') },
+          ]}
+          value={channel}
+          onChange={(c) => {
+            setChannel(c);
+            reset();
+          }}
+        />
+      ) : null}
 
       <ErrorBox message={error} />
 

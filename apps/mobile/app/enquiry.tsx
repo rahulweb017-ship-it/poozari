@@ -1,26 +1,21 @@
-import DateTimePicker from '@react-native-community/datetimepicker';
 import type { Puja } from '@poozari/shared';
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
+import { DateField } from '@/components/date-field';
 import { cleanPhone, FormIntro, FormSection, FormSuccess, hasErrors, isEmail, isPhone } from '@/components/form-kit';
 import { FormPujaPicker } from '@/components/form-puja-picker';
 import { Button, ErrorBox, Input, Screen, SelectField, StickyFooter, T } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { dateLocale, useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n';
 import { colors, space } from '@/theme';
 
 const EMPTY = { name: '', phone: '', email: '', pujaSlug: '', preferredDate: '', city: '', message: '' };
 
-function toYmd(d: Date) {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
-
 export default function EnquiryScreen() {
-  const { t, loc, lang } = useI18n();
+  const { t, loc } = useI18n();
   const { user } = useAuth();
   const { puja: pujaParam } = useLocalSearchParams<{ puja?: string }>();
 
@@ -29,7 +24,6 @@ export default function EnquiryScreen() {
   const [pujasLoading, setPujasLoading] = useState(true);
   const [pujasError, setPujasError] = useState('');
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [showDate, setShowDate] = useState(false);
   const [attempted, setAttempted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -122,14 +116,6 @@ export default function EnquiryScreen() {
   }
 
   const pujaLabel = form.pujaSlug ? (chosen ? loc(chosen, 'title') : form.pujaSlug) : '';
-  const dateLabel = form.preferredDate
-    ? new Date(`${form.preferredDate}T00:00:00`).toLocaleDateString(dateLocale(lang), {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      })
-    : '';
 
   if (done) {
     return (
@@ -192,12 +178,12 @@ export default function EnquiryScreen() {
             onPress={() => setPickerOpen(true)}
           />
           <View style={{ gap: 6 }}>
-            <SelectField
+            <DateField
               label={t('forms.enquiry.preferredDateLabel')}
-              icon="calendar-outline"
-              value={dateLabel}
               placeholder={t('forms.enquiry.chooseDate')}
-              onPress={() => setShowDate(true)}
+              minimumDate={new Date()}
+              value={form.preferredDate}
+              onChange={set('preferredDate')}
             />
             {form.preferredDate ? (
               <Pressable onPress={() => set('preferredDate')('')} hitSlop={8} style={{ alignSelf: 'flex-start' }}>
@@ -207,17 +193,6 @@ export default function EnquiryScreen() {
               </Pressable>
             ) : null}
           </View>
-          {showDate ? (
-            <DateTimePicker
-              mode="date"
-              minimumDate={new Date()}
-              value={form.preferredDate ? new Date(`${form.preferredDate}T00:00:00`) : new Date()}
-              onChange={(event, date) => {
-                setShowDate(false);
-                if (event.type === 'set' && date) set('preferredDate')(toYmd(date));
-              }}
-            />
-          ) : null}
           <Input
             label={t('forms.enquiry.cityLabel')}
             icon="location-outline"

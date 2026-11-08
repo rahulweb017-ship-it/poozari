@@ -107,6 +107,8 @@ export default function PanditBookingsScreen() {
       data={visible}
       keyExtractor={(b) => b.id}
       contentContainerStyle={{ padding: space.lg, gap: space.md, paddingBottom: 32 }}
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
       ListHeaderComponent={
         <View style={{ gap: space.md, marginBottom: 4 }}>
           <Segmented<Filter>

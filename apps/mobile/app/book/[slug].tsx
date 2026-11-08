@@ -1,9 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import DateTimePicker from '@react-native-community/datetimepicker';
 import { formatInr, PujaLocationType, type Addon, type Puja } from '@poozari/shared';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { DateField } from '@/components/date-field';
 import { PujaImage } from '@/components/puja-card';
 import {
   Button,
@@ -15,7 +15,6 @@ import {
   Loading,
   Row,
   Screen,
-  SelectField,
   StickyFooter,
   T,
   type IconName,
@@ -23,7 +22,7 @@ import {
 import type { MessageKey } from '@/i18n';
 import { absoluteUrl, api, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { dateLocale, useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n';
 import { runPayment, useCheckout } from '@/lib/payments';
 import { colors, radius, space } from '@/theme';
 
@@ -34,11 +33,6 @@ const TIME_SLOTS: { value: string; label: MessageKey }[] = [
   { value: 'Afternoon', label: 'booking.slots.afternoon' },
   { value: 'Evening', label: 'booking.slots.evening' },
 ];
-
-function toYmd(d: Date) {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
 
 function SectionCard({ icon, title, subtitle, children }: { icon: IconName; title: string; subtitle?: string; children: React.ReactNode }) {
   return (
@@ -61,12 +55,11 @@ export default function BookScreen() {
   const { user, ready } = useAuth();
   const { slug, packageId } = useLocalSearchParams<{ slug: string; packageId?: string }>();
   const checkout = useCheckout();
-  const { t, lang, loc } = useI18n();
+  const { t, loc } = useI18n();
 
   const [puja, setPuja] = useState<Puja | null>(null);
   const [addons, setAddons] = useState<Addon[]>([]);
   const [addonIds, setAddonIds] = useState<string[]>([]);
-  const [showDate, setShowDate] = useState(false);
   const [attempted, setAttempted] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -186,15 +179,6 @@ export default function BookScreen() {
     }
   }
 
-  const dateLabel = form.preferredDate
-    ? new Date(`${form.preferredDate}T00:00:00`).toLocaleDateString(dateLocale(lang), {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      })
-    : '';
-
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       {checkout.element}
@@ -235,26 +219,17 @@ export default function BookScreen() {
         </SectionCard>
 
         <SectionCard icon="calendar" title={t('booking.form.dateTitle')} subtitle={t('booking.form.dateSubtitle')}>
-          <SelectField
+          <DateField
             label={t('booking.form.preferredDate')}
-            icon="calendar-outline"
-            value={dateLabel}
-            placeholder={t('booking.form.chooseDate')} onPress={() => setShowDate(true)} />
+            placeholder={t('booking.form.chooseDate')}
+            minimumDate={new Date()}
+            value={form.preferredDate}
+            onChange={set('preferredDate')}
+          />
           {attempted && missing.preferredDate ? (
             <T variant="caption" color={colors.danger}>
               {t('common.errors.required')}
             </T>
-          ) : null}
-          {showDate ? (
-            <DateTimePicker
-              mode="date"
-              minimumDate={new Date()}
-              value={form.preferredDate ? new Date(`${form.preferredDate}T00:00:00`) : new Date()}
-              onChange={(event, date) => {
-                setShowDate(false);
-                if (event.type === 'set' && date) set('preferredDate')(toYmd(date));
-              }}
-            />
           ) : null}
           <T variant="label">{t('booking.form.preferredTime')}</T>
           <View style={styles.slots}>

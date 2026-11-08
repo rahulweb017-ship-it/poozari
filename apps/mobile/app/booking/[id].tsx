@@ -164,6 +164,7 @@ export default function BookingDetailScreen() {
       {checkout.element}
       <Screen
         style={pending ? { paddingBottom: 120 } : undefined}
+        automaticallyAdjustKeyboardInsets
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
