@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Patch, Post, UseGuards } from '@nestjs/common';
 import {
   changePasswordSchema,
   createStaffSchema,
@@ -55,6 +55,13 @@ export class AuthController {
     @Body(new ZodValidationPipe(updateCustomerProfileSchema)) body: any,
   ) {
     return this.auth.updateCustomerProfile(user.sub, body);
+  }
+
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.CUSTOMER)
+  @Delete('me')
+  deleteMe(@CurrentUser() user: JwtPayload) {
+    return this.auth.deleteCustomerAccount(user.sub);
   }
 
   @Patch('me/password')

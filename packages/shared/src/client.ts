@@ -181,6 +181,9 @@ export class PoozariClient {
   }) {
     return this.patch<{ ok: true }>('/auth/me/password', data);
   }
+  deleteAccount() {
+    return this.delete<{ ok: true }>('/auth/me');
+  }
 
   /* Catalog (public) */
   listPujas(params?: { locationType?: string; cityId?: string; templeId?: string; deityId?: string; festivalId?: string; benefitId?: string; q?: string }) {

@@ -148,6 +148,10 @@ model User {
   state       String    @default("")
   pincode     String    @default("")
 
+  /// Set when the customer deletes their account. The row stays, with its
+  /// personal details blanked, because bookings and orders are financial records.
+  deletedAt DateTime?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

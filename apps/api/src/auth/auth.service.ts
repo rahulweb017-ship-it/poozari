@@ -3,6 +3,7 @@ import {
   ConflictException,
   HttpException,
   HttpStatus,
+  Inject,
   Injectable,
   NotFoundException,
   ServiceUnavailableException,
@@ -21,13 +22,22 @@ import type {
   VerifyOtpInput,
 } from '@poozari/shared';
 import { UserRole } from '@poozari/shared';
-import { OtpChannel } from '@prisma/client';
+import {
+  BookingStatus,
+  Gender,
+  LiveAccessStatus,
+  LiveSessionStatus,
+  OtpChannel,
+  ProductOrderStatus,
+} from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import { JwtPayload } from '../common/decorators';
 import { EmailService } from '../email/email.service';
 import { loginCode } from '../email/email.templates';
 import { PrismaService } from '../prisma/prisma.service';
 import { SmsService } from '../sms/sms.service';
+import { STORAGE } from '../storage/storage.module';
+import type { ObjectStorage } from '../storage/storage.service';
 
 const OTP_TTL_MS = 5 * 60 * 1000;
 /** Wait this long before a resend is allowed, so one tap cannot spam SMS. */
@@ -36,6 +46,8 @@ const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
 const OTP_MAX_PER_HOUR = 5;
 /** Wrong guesses allowed before a code is burnt. */
 const OTP_MAX_ATTEMPTS = 5;
+/** Replaces a person's name on the records that outlive their account. */
+const DELETED_USER_NAME = 'Deleted user';
 
 @Injectable()
 export class AuthService {
@@ -45,6 +57,7 @@ export class AuthService {
     private readonly config: ConfigService,
     private readonly sms: SmsService,
     private readonly email: EmailService,
+    @Inject(STORAGE) private readonly storage: ObjectStorage,
   ) {}
 
   private normalizePhone(phone: string): string {
@@ -368,6 +381,141 @@ export class AuthService {
       }
       throw error;
     }
+  }
+
+  /**
+   * Delete a customer's account by blanking their personal details.
+   *
+   * Bookings, orders and payments are financial records and keep their amounts
+   * and references, so the rows stay and the user row stays for them to point
+   * at. Freeing the email and phone means signing up again starts a new, empty
+   * account. Refused while something paid is still under way, because a pandit
+   * or courier would otherwise lose the details needed to deliver it.
+   */
+  async deleteCustomerAccount(userId: string) {
+    const files = await this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.findUniqueOrThrow({ where: { id: userId } });
+
+      const [activeBookings, activeOrders, activeTickets] = await Promise.all([
+        tx.booking.count({
+          where: {
+            customerId: userId,
+            status: {
+              in: [
+                BookingStatus.PAID,
+                BookingStatus.ASSIGNED,
+                BookingStatus.ACCEPTED,
+                BookingStatus.SCHEDULED,
+                BookingStatus.IN_PROGRESS,
+              ],
+            },
+          },
+        }),
+        tx.productOrder.count({
+          where: {
+            customerId: userId,
+            status: {
+              in: [ProductOrderStatus.PAID, ProductOrderStatus.PROCESSING, ProductOrderStatus.SHIPPED],
+            },
+          },
+        }),
+        tx.liveAccess.count({
+          where: {
+            customerId: userId,
+            status: LiveAccessStatus.PAID,
+            liveSession: { status: { not: LiveSessionStatus.ENDED } },
+          },
+        }),
+      ]);
+      if (activeBookings || activeOrders || activeTickets) {
+        throw new ConflictException(
+          'You have a paid booking, order or live darshan still in progress. You can delete your account once it is complete, or contact us for help.',
+        );
+      }
+
+      // Never paid, so nothing is owed. Closing them stops a late payment landing.
+      await tx.booking.updateMany({
+        where: { customerId: userId, status: BookingStatus.PENDING_PAYMENT },
+        data: { status: BookingStatus.CANCELLED },
+      });
+      await tx.productOrder.updateMany({
+        where: { customerId: userId, status: ProductOrderStatus.PENDING_PAYMENT },
+        data: { status: ProductOrderStatus.CANCELLED },
+      });
+
+      const media = await tx.booking.findMany({
+        where: { customerId: userId },
+        select: { videoUrl: true, thumbnailUrl: true },
+      });
+
+      await tx.booking.updateMany({
+        where: { customerId: userId },
+        data: {
+          devoteeName: DELETED_USER_NAME,
+          gotra: '',
+          contactPhone: '',
+          contactEmail: null,
+          addressLine: '',
+          city: '',
+          pincode: null,
+          notes: '',
+          videoUrl: null,
+          thumbnailUrl: null,
+        },
+      });
+      // `state` stays: it's how little of an address a tax record is likely to need.
+      await tx.productOrder.updateMany({
+        where: { customerId: userId },
+        data: {
+          customerName: DELETED_USER_NAME,
+          contactPhone: '',
+          contactEmail: null,
+          addressLine: '',
+          city: '',
+          pincode: '',
+        },
+      });
+      await tx.review.updateMany({
+        where: { customerId: userId },
+        data: { customerName: DELETED_USER_NAME, comment: '' },
+      });
+
+      const contact = [user.email, user.phone].filter((v): v is string => Boolean(v));
+      await tx.otpCode.deleteMany({ where: { identifier: { in: contact } } });
+      await tx.inquiry.deleteMany({
+        where: {
+          OR: [
+            ...(user.email ? [{ email: user.email }] : []),
+            ...(user.phone ? [{ phone: user.phone }] : []),
+          ],
+        },
+      });
+
+      await tx.user.update({
+        where: { id: userId },
+        data: {
+          name: DELETED_USER_NAME,
+          email: null,
+          phone: null,
+          passwordHash: null,
+          dateOfBirth: null,
+          gender: Gender.UNSPECIFIED,
+          gotra: '',
+          addressLine: '',
+          city: '',
+          state: '',
+          pincode: '',
+          deletedAt: new Date(),
+        },
+      });
+
+      return media.flatMap((m) => [m.videoUrl, m.thumbnailUrl]).filter((v): v is string => Boolean(v));
+    });
+
+    // After the commit, so a rollback can't leave records pointing at removed
+    // files. Links to videos hosted elsewhere are ignored by the storage layer.
+    await Promise.all(files.map((file) => this.storage.deletePublicFile(file)));
+    return { ok: true as const };
   }
 
   async changePassword(userId: string, input: ChangePasswordInput) {

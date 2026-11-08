@@ -52,8 +52,9 @@ export class LiveService {
 
     let hasAccess = false;
     if (customerId) {
-      const access = await this.prisma.liveAccess.findUnique({
-        where: { liveSessionId_customerId: { liveSessionId: id, customerId } },
+      // This route is public, so the auth guard hasn't rejected a deleted account's token.
+      const access = await this.prisma.liveAccess.findFirst({
+        where: { liveSessionId: id, customerId, customer: { deletedAt: null } },
       });
       hasAccess = access?.status === LiveAccessStatus.PAID;
     }

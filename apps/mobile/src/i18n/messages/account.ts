@@ -43,10 +43,18 @@ export default defineMessages({
       privacy: 'Privacy policy',
       refund: 'Cancellation and refund',
       signOut: 'Sign out',
+      deleteAccount: 'Delete account',
     },
     signOut: {
       title: 'Sign out?',
       text: 'You can sign in again any time with OTP.',
+    },
+    deleteAccount: {
+      title: 'Delete your account?',
+      text: 'This permanently removes your profile, your sankalp details and your pooja videos, and cannot be undone. We keep records of past payments, without your name or contact details. Unpaid bookings and orders will be cancelled.',
+      confirm: 'Delete account',
+      blocked: 'You have a paid booking, order or live darshan still in progress. You can delete your account once it is complete, or contact us for help.',
+      failed: 'Could not delete your account. Please try again.',
     },
     profile: {
       lead: 'These details pre-fill the sankalp each time you book a puja, so the pandit has them ready.',
@@ -107,10 +115,18 @@ export default defineMessages({
       privacy: 'गोपनीयता नीति',
       refund: 'रद्दीकरण और धनवापसी',
       signOut: 'साइन आउट करें',
+      deleteAccount: 'खाता हटाएँ',
     },
     signOut: {
       title: 'साइन आउट करें?',
       text: 'आप OTP से कभी भी फिर से साइन इन कर सकते हैं।',
+    },
+    deleteAccount: {
+      title: 'अपना खाता हटाएँ?',
+      text: 'इससे आपकी प्रोफ़ाइल, संकल्प विवरण और पूजा के वीडियो स्थायी रूप से हट जाएँगे और इसे वापस नहीं किया जा सकता। हम पिछले भुगतानों के रिकॉर्ड रखते हैं, आपके नाम या संपर्क विवरण के बिना। बिना भुगतान वाली बुकिंग और ऑर्डर रद्द हो जाएँगे।',
+      confirm: 'खाता हटाएँ',
+      blocked: 'आपकी कोई भुगतान की हुई बुकिंग, ऑर्डर या लाइव दर्शन अभी जारी है। उसके पूरा होने पर आप अपना खाता हटा सकते हैं, या सहायता के लिए हमसे संपर्क करें।',
+      failed: 'आपका खाता नहीं हटाया जा सका। कृपया फिर से कोशिश करें।',
     },
     profile: {
       lead: 'ये विवरण हर बार पूजा बुक करते समय संकल्प में अपने-आप भर जाते हैं, ताकि पंडित जी के पास ये तैयार रहें।',

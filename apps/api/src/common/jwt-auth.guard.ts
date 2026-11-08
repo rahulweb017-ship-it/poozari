@@ -37,7 +37,7 @@ export class JwtAuthGuard implements CanActivate {
         where: { id: payload.sub },
         include: { panditProfile: { select: { isActive: true } } },
       });
-      if (!user || user.role !== payload.role) {
+      if (!user || user.deletedAt || user.role !== payload.role) {
         throw new UnauthorizedException('Account is no longer available');
       }
       if (user.role === UserRole.PANDIT && !user.panditProfile?.isActive) {

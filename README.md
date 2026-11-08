@@ -752,6 +752,11 @@ localhost).
   credentials matches the 401 mapping.
 - None of the new UI has been clicked through in a browser.
 
+## API end-to-end tests
+With Postgres and the API running locally, `pnpm --filter @poozari/api test:e2e`
+runs `apps/api/test/*.e2e.ts` over HTTP. They create and remove their own rows,
+and refuse to run unless the API and database are on localhost.
+
 ## Mobile app (`apps/mobile`)
 Expo SDK 58 + expo-router, using the same `PoozariClient` from
 `@poozari/shared` as the web. One app serves both roles: devotees sign in with

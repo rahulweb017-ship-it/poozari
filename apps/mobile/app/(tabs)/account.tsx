@@ -14,7 +14,7 @@ import {
   T,
   type IconName,
 } from '@/components/ui';
-import { SITE_URL } from '@/lib/api';
+import { api, errorMessage, SITE_URL } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import type { Lang, MessageKey } from '@/i18n';
 import { useI18n } from '@/lib/i18n';
@@ -58,6 +58,29 @@ export default function AccountScreen() {
         onPress: async () => {
           await logout();
           router.replace('/(tabs)');
+        },
+      },
+    ]);
+  }
+
+  function confirmDelete() {
+    Alert.alert(t('account.deleteAccount.title'), t('account.deleteAccount.text'), [
+      { text: t('common.actions.cancel'), style: 'cancel' },
+      {
+        text: t('account.deleteAccount.confirm'),
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await api.deleteAccount();
+            await logout();
+            router.replace('/(tabs)');
+          } catch (e) {
+            const blocked = (e as { status?: number }).status === 409;
+            Alert.alert(
+              t('account.deleteAccount.title'),
+              blocked ? t('account.deleteAccount.blocked') : errorMessage(e, t('account.deleteAccount.failed')),
+            );
+          }
         },
       },
     ]);
@@ -145,7 +168,8 @@ export default function AccountScreen() {
 
         {user ? (
           <Card padded={false}>
-            <ListRow icon="log-out-outline" label={t('account.rows.signOut')} danger onPress={confirmSignOut} last />
+            <ListRow icon="log-out-outline" label={t('account.rows.signOut')} danger onPress={confirmSignOut} />
+            <ListRow icon="trash-outline" label={t('account.rows.deleteAccount')} danger onPress={confirmDelete} last />
           </Card>
         ) : null}
 
