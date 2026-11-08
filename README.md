@@ -778,7 +778,7 @@ password) and land on their own tabs.
 - The currency switcher in the Account tab changes catalogue and pre-payment
   prices. Razorpay always charges INR, so the pay button and the note under the
   total show the exact INR amount. Past bookings, orders, pandit earnings and
-  Live Darshan stay in INR.
+  the Live Darshan session screen stay in INR.
 - Razorpay Standard Checkout runs inside a WebView (`src/components/razorpay-checkout.tsx`),
   so no native payment SDK is needed; UPI app links are handed to the OS.
 - The iOS app doesn't sell Live Darshan, because Apple requires in-app purchase
