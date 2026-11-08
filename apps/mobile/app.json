@@ -6,6 +6,14 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "com.poozari.app",
+      "supportsTablet": false,
+      "icon": "./assets/icon-ios.png",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
     "android": {
       "package": "com.poozari.app",
       "versionCode": 1,

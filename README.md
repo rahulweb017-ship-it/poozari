@@ -15,7 +15,7 @@ verified pandit auto-assigned by area, and receive a recorded pooja video + pras
 apps/
   api/      NestJS + Prisma (PostgreSQL) REST API
   web/      Next.js (App Router) — public site + all 3 panels
-  mobile/   Expo / React Native Android app (devotee + pandit)
+  mobile/   Expo / React Native app for Android and iOS (devotee + pandit)
 packages/
   shared/   Shared TypeScript types, Zod validation, API client
 ```
@@ -752,7 +752,7 @@ localhost).
   credentials matches the 401 mapping.
 - None of the new UI has been clicked through in a browser.
 
-## Android app (`apps/mobile`)
+## Mobile app (`apps/mobile`)
 Expo SDK 58 + expo-router, using the same `PoozariClient` from
 `@poozari/shared` as the web. One app serves both roles: devotees sign in with
 a mobile/email OTP (or password); pandits use "Pandit login" (email +
@@ -761,19 +761,26 @@ password) and land on their own tabs.
 - Devotee: pujas list (search + location filter), puja detail with packages,
   booking form with add-ons and Razorpay, my bookings, booking detail (pay
   pending, progress, video, review), live darshan (pay to join, HLS/YouTube
-  player, captions), account details.
+  player, captions), shop and orders, temples, teerth and digital pujas, blog,
+  enquiry, contact and become-a-pujari forms, account details.
 - Pandit: assigned bookings (accept, schedule, start, complete with a video
   link), earnings + weekly settlements, availability toggle.
 - Razorpay Standard Checkout runs inside a WebView (`src/components/razorpay-checkout.tsx`),
   so no native payment SDK is needed; UPI app links are handed to Android.
 - API base URL comes from `app.json` → `extra.apiUrl` (production
   `https://poozari.com/api`). Point a dev build at a local API with
-  `EXPO_PUBLIC_API_URL=http://10.0.2.2:4000/api` (emulator) or your LAN IP.
+  `EXPO_PUBLIC_API_URL`: `http://10.0.2.2:4000/api` on the Android emulator,
+  `http://localhost:4000/api` on the iOS Simulator, or your LAN IP on a device.
 
 ```bash
 pnpm --filter @poozari/shared build          # the app imports shared's dist
 cd apps/mobile
 npx expo start                               # dev server (Expo Go or a dev build)
+```
+
+### Android
+```bash
+cd apps/mobile
 npx expo prebuild --platform android         # generate android/ (git-ignored)
 cd android && gradlew assembleRelease        # APK in app/build/outputs/apk/release
 ```
@@ -781,6 +788,24 @@ cd android && gradlew assembleRelease        # APK in app/build/outputs/apk/rele
 The generated release build is signed with the debug keystore, which is fine
 for testing. For the Play Store, create an upload keystore (or use
 `eas build -p android`) and build an `.aab` with `gradlew bundleRelease`.
+
+### iOS
+iOS builds run on EAS, so no Mac is needed. They require a paid Apple Developer
+membership and an Expo account. EAS uploads only files git tracks, and its
+`eas-build-post-install` script builds `@poozari/shared`.
+
+```bash
+cd apps/mobile
+npx eas-cli login
+npx eas-cli init                                  # once: links the project in app.json
+npx eas-cli build -p ios --profile development    # dev client for registered iPhones
+pnpm build:ios                                    # App Store / TestFlight build
+pnpm submit:ios                                   # upload the latest build to TestFlight
+```
+
+`pnpm exec expo export --platform ios` checks that the JavaScript bundles for
+iOS, and works on any OS. iOS uses its own full-bleed icon,
+`assets/icon-ios.png`, because iOS applies its own rounded mask.
 
 ## Build phases
 - **Phase 0** Foundation: monorepo, schema, auth/RBAC. ✅ in progress
