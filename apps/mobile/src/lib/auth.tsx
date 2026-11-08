@@ -1,6 +1,7 @@
 import type { AuthResponse, AuthUser } from '@poozari/shared';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, setApiToken } from './api';
+import { unregisterPush } from './push';
 import { storage as SecureStore } from './storage';
 
 const TOKEN_KEY = 'poozari_token';
@@ -57,6 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
+    await unregisterPush();
     setApiToken(null);
     setUser(null);
     await Promise.all([

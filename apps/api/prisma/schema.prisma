@@ -160,6 +160,24 @@ model User {
   reviews       Review[]
   liveAccesses  LiveAccess[]
   productOrders ProductOrder[]
+  deviceTokens  DeviceToken[]
+}
+
+/// A phone that can receive push notifications for whoever last signed in on it.
+model DeviceToken {
+  id       String @id @default(cuid())
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Expo push token. Unique because one phone belongs to one signed-in user.
+  token    String @unique
+  platform String
+  /// App language, so a notification arrives in the language the app is using.
+  lang     String @default("en")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
 }
 
 model OtpCode {

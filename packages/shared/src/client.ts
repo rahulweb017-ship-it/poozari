@@ -184,6 +184,12 @@ export class PoozariClient {
   deleteAccount() {
     return this.delete<{ ok: true }>('/auth/me');
   }
+  registerDevice(data: { token: string; platform: 'ios' | 'android'; lang: 'en' | 'hi' }) {
+    return this.post<void>('/devices', data);
+  }
+  unregisterDevice(token: string) {
+    return this.post<void>('/devices/unregister', { token });
+  }
 
   /* Catalog (public) */
   listPujas(params?: { locationType?: string; cityId?: string; templeId?: string; deityId?: string; festivalId?: string; benefitId?: string; q?: string }) {

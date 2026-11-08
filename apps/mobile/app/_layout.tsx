@@ -12,8 +12,9 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AuthProvider } from '@/lib/auth';
+import { AuthProvider, useAuth } from '@/lib/auth';
 import { I18nProvider, useI18n } from '@/lib/i18n';
+import { syncPushToken, usePushNavigation } from '@/lib/push';
 import { colors, fonts } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -50,7 +51,15 @@ export default function RootLayout() {
 }
 
 function RootStack() {
-  const { t, ready } = useI18n();
+  const { t, lang, ready } = useI18n();
+  const { user } = useAuth();
+  usePushNavigation(ready);
+
+  // Re-registering on a language change keeps notifications in the app's language.
+  useEffect(() => {
+    if (ready && user) syncPushToken(lang);
+  }, [ready, user?.id, lang]);
+
   // Wait for the saved language so the first screen does not flash in English.
   if (!ready) return null;
 

@@ -29,6 +29,7 @@ import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { formatDate, formatDateTime } from '@/lib/labels';
 import { runPayment, useCheckout } from '@/lib/payments';
+import { askForPush } from '@/lib/push';
 import { colors, fonts, gradients, radius, space } from '@/theme';
 
 const STEP_ICONS: Record<string, IconName> = {
@@ -68,7 +69,7 @@ export default function BookingDetailScreen() {
   const { id, paid, payError } = useLocalSearchParams<{ id: string; paid?: string; payError?: string }>();
   const { user, ready } = useAuth();
   const checkout = useCheckout();
-  const { t, loc } = useI18n();
+  const { t, loc, lang } = useI18n();
   const [booking, setBooking] = useState<Booking | null>(null);
   const [error, setError] = useState(payError ?? '');
   const [notice, setNotice] = useState(paid ? t('booking.detail.paidNotice') : '');
@@ -92,6 +93,11 @@ export default function BookingDetailScreen() {
     if (ready && user) load();
   }, [load, ready, user]);
 
+  // Just paid, with updates to come, so this is when alerts are worth asking for.
+  useEffect(() => {
+    if (paid && ready && user) askForPush(lang);
+  }, [paid, ready, user?.id]);
+
   async function pay() {
     if (!booking) return;
     setError('');
@@ -109,6 +115,7 @@ export default function BookingDetailScreen() {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
         setNotice(t('booking.detail.paidNotice'));
         await load();
+        askForPush(lang);
       } else {
         setError(t('booking.detail.payCancelled'));
       }

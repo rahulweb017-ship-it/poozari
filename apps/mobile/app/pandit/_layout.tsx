@@ -1,15 +1,24 @@
 import { UserRole } from '@poozari/shared';
 import { Redirect, Tabs } from 'expo-router';
+import { useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TabIcon, tabScreenOptions } from '@/components/tab-icon';
 import { Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
+import { askForPush } from '@/lib/push';
 
 export default function PanditTabs() {
   const { user, ready } = useAuth();
   const insets = useSafeAreaInsets();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const isPandit = user?.role === UserRole.PANDIT;
+
+  // New bookings arrive by push, so this is where a pandit is asked to allow it.
+  useEffect(() => {
+    if (ready && isPandit) askForPush(lang);
+  }, [ready, isPandit]);
+
   if (!ready) return <Loading />;
   if (user?.role !== UserRole.PANDIT) return <Redirect href="/pandit-login" />;
 

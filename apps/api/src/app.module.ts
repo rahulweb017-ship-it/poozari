@@ -10,6 +10,7 @@ import { ContentModule } from './content/content.module';
 import { CurrencyModule } from './currency/currency.module';
 import { EarningsModule } from './earnings/earnings.module';
 import { EmailModule } from './email/email.module';
+import { PushModule } from './push/push.module';
 import { HomeSlidesModule } from './home-slides/home-slides.module';
 import { JwtAuthGuard } from './common/jwt-auth.guard';
 import { LiveModule } from './live/live.module';
@@ -26,6 +27,7 @@ import { StorageModule } from './storage/storage.module';
     PrismaModule,
     StorageModule,
     EmailModule,
+    PushModule,
     AuthModule,
     CatalogModule,
     CurrencyModule,

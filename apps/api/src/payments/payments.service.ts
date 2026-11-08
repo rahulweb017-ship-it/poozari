@@ -11,6 +11,7 @@ import { EmailService } from '../email/email.service';
 import { bookingConfirmation } from '../email/email.templates';
 import { bookingInclude, serializeBooking } from '../bookings/booking.serializer';
 import { PrismaService } from '../prisma/prisma.service';
+import { PushService } from '../push/push.service';
 import { PaymentGatewayService } from './payment-gateway.service';
 
 @Injectable()
@@ -20,6 +21,7 @@ export class PaymentsService {
     private readonly gateway: PaymentGatewayService,
     private readonly assignment: AssignmentService,
     private readonly email: EmailService,
+    private readonly push: PushService,
     private readonly config: ConfigService,
   ) {}
 
@@ -141,6 +143,16 @@ export class PaymentsService {
 
     if (claimed.count === 1 && updated?.contactEmail) {
       this.sendConfirmation(updated);
+    }
+    if (claimed.count === 1 && updated) {
+      void this.push.send(updated.customerId, {
+        en: { title: 'Booking confirmed', body: `${updated.puja.title} is booked. Reference ${updated.reference}.` },
+        hi: {
+          title: 'बुकिंग की पुष्टि हो गई',
+          body: `${updated.puja.titleHi || updated.puja.title} बुक हो गई है। संदर्भ ${updated.reference}।`,
+        },
+        url: `/booking/${updated.id}`,
+      });
     }
 
     return updated;

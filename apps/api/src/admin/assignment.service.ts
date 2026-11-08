@@ -3,12 +3,14 @@ import { AssignmentMode, AssignmentStatus, BookingStatus, PaymentStatus } from '
 import { bookingInclude, serializeBooking } from '../bookings/booking.serializer';
 import { PanditsService } from '../pandits/pandits.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { PushService } from '../push/push.service';
 
 @Injectable()
 export class AssignmentService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly pandits: PanditsService,
+    private readonly push: PushService,
   ) {}
 
   /**
@@ -75,7 +77,32 @@ export class AssignmentService {
       where: { id: bookingId },
       data: { status: BookingStatus.ASSIGNED },
     });
+    void this.notifyPandit(bookingId, panditId);
     return this.getBooking(bookingId);
+  }
+
+  /** Not awaited by the caller: a failed lookup must not undo the assignment. */
+  private async notifyPandit(bookingId: string, panditId: string) {
+    try {
+      const [pandit, booking] = await Promise.all([
+        this.prisma.panditProfile.findUnique({ where: { id: panditId }, select: { userId: true } }),
+        this.prisma.booking.findUnique({
+          where: { id: bookingId },
+          select: { puja: { select: { title: true, titleHi: true } } },
+        }),
+      ]);
+      if (!pandit || !booking) return;
+      await this.push.send(pandit.userId, {
+        en: { title: 'New booking assigned', body: `${booking.puja.title}: please review and accept it.` },
+        hi: {
+          title: 'नई बुकिंग मिली है',
+          body: `${booking.puja.titleHi || booking.puja.title}: कृपया देखकर स्वीकार करें।`,
+        },
+        url: '/pandit',
+      });
+    } catch {
+      // Best effort, like the push itself.
+    }
   }
 
   private async getBooking(bookingId: string) {

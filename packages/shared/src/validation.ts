@@ -452,3 +452,15 @@ export const pushLiveCaptionSchema = z.object({
     }),
 });
 export type PushLiveCaptionInput = z.infer<typeof pushLiveCaptionSchema>;
+
+const expoPushToken = z.string().regex(/^Expo(nent)?PushToken\[.+\]$/, 'Invalid push token');
+
+export const registerDeviceSchema = z.object({
+  token: expoPushToken,
+  platform: z.enum(['ios', 'android']),
+  lang: z.enum(['en', 'hi']).default('en'),
+});
+export type RegisterDeviceInput = z.infer<typeof registerDeviceSchema>;
+
+export const unregisterDeviceSchema = z.object({ token: expoPushToken });
+export type UnregisterDeviceInput = z.infer<typeof unregisterDeviceSchema>;

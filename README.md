@@ -757,6 +757,10 @@ With Postgres and the API running locally, `pnpm --filter @poozari/api test:e2e`
 runs `apps/api/test/*.e2e.ts` over HTTP. They create and remove their own rows,
 and refuse to run unless the API and database are on localhost.
 
+Push tests are skipped unless the API sends to their local stub, so nothing
+reaches Expo. Start the API with `EXPO_PUSH_URL=http://localhost:4599/push`, then
+run the tests with `E2E_PUSH_PORT=4599`.
+
 ## Mobile app (`apps/mobile`)
 Expo SDK 58 + expo-router, using the same `PoozariClient` from
 `@poozari/shared` as the web. One app serves both roles: devotees sign in with
@@ -776,6 +780,11 @@ password) and land on their own tabs.
   for one-to-many live sessions. It lists only sessions the viewer already has
   a ticket for, with no prices or buy prompts (`src/lib/live.ts`). Keep it free
   of any pointer to buying elsewhere, which App Review also objects to.
+- Push notifications are iOS-only for now: Android also needs Firebase set up.
+  Customers are asked to allow them after their first payment, pandits when they
+  open their portal. Messages can show on a lock screen, so they must not carry
+  names or sankalp details. After `eas init` adds the project ID, EAS manages the
+  Apple push key during `eas build`.
 - The login screen offers email only unless a build sets
   `EXPO_PUBLIC_PHONE_LOGIN_ENABLED=true`. Set it to match the API's
   `PHONE_LOGIN_ENABLED`, which refuses SMS codes when off.

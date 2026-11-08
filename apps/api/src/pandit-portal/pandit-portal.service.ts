@@ -6,6 +6,7 @@ import { ConfigService } from '@nestjs/config';
 import { EarningsService } from '../earnings/earnings.service';
 import { EmailService } from '../email/email.service';
 import { videoReady } from '../email/email.templates';
+import { PushService } from '../push/push.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { STORAGE } from '../storage/storage.module';
 import type { ObjectStorage } from '../storage/storage.service';
@@ -24,6 +25,7 @@ export class PanditPortalService {
     private readonly prisma: PrismaService,
     @Inject(STORAGE) private readonly storage: ObjectStorage,
     private readonly email: EmailService,
+    private readonly push: PushService,
     private readonly config: ConfigService,
     private readonly earnings: EarningsService,
   ) {}
@@ -35,9 +37,18 @@ export class PanditPortalService {
   private async notifyVideoReady(bookingId: string) {
     const booking = await this.prisma.booking.findUnique({
       where: { id: bookingId },
-      include: { puja: { select: { title: true } } },
+      include: { puja: { select: { title: true, titleHi: true } } },
     });
-    if (!booking?.contactEmail) return;
+    if (!booking) return;
+    void this.push.send(booking.customerId, {
+      en: { title: 'Your pooja video is ready', body: `Watch the recording of ${booking.puja.title}.` },
+      hi: {
+        title: 'आपकी पूजा का वीडियो तैयार है',
+        body: `${booking.puja.titleHi || booking.puja.title} की रिकॉर्डिंग देखें।`,
+      },
+      url: `/booking/${booking.id}`,
+    });
+    if (!booking.contactEmail) return;
     const webBase = (this.config.get<string>('WEB_BASE_URL') ?? 'http://localhost:3000').replace(
       /\/$/,
       '',
