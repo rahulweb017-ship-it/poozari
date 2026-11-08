@@ -5,6 +5,7 @@ import {
   Avatar,
   Button,
   Card,
+  Chip,
   GradientHeader,
   IconButton,
   Ionicons,
@@ -17,6 +18,7 @@ import {
 import { api, errorMessage, SITE_URL } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import type { Lang, MessageKey } from '@/i18n';
+import { useCurrency } from '@/lib/currency';
 import { useI18n } from '@/lib/i18n';
 import { colors, fonts, radius, shadow, space } from '@/theme';
 
@@ -47,6 +49,7 @@ const follow = (l: Link) => ('web' in l ? open(l.web) : router.push(l.href));
 export default function AccountScreen() {
   const { user, logout } = useAuth();
   const { t, lang, setLang } = useI18n();
+  const { currency, options: currencies, setCurrencyCode } = useCurrency();
   const contact = user ? [user.phone, user.email].filter(Boolean).join('  ·  ') : '';
 
   function confirmSignOut() {
@@ -156,6 +159,22 @@ export default function AccountScreen() {
           />
         </View>
 
+        <View style={{ gap: space.sm }}>
+          <T variant="label" style={{ marginLeft: 4 }}>
+            {t('common.currency.label')}
+          </T>
+          <View style={styles.currencies}>
+            {currencies.map((c) => (
+              <Chip
+                key={c.code}
+                label={`${c.symbol} ${c.code}`}
+                active={c.code === currency.code}
+                onPress={() => setCurrencyCode(c.code)}
+              />
+            ))}
+          </View>
+        </View>
+
         <LinkSection title={t('account.sections.explore')} links={EXPLORE} />
         <LinkSection title={t('account.sections.help')} links={HELP} />
 
@@ -232,6 +251,7 @@ const styles = StyleSheet.create({
   contact: { fontFamily: fonts.medium, fontSize: 13, color: 'rgba(255,255,255,0.88)', marginTop: 2 },
   body: { paddingHorizontal: space.lg, gap: space.xl, marginTop: -36, paddingBottom: 40 },
   lift: { ...shadow.raised },
+  currencies: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   quick: { flexDirection: 'row', gap: space.md },
   quickItem: { flex: 1, alignItems: 'center', paddingVertical: space.lg, gap: 8, ...shadow.raised },
   quickIcon: {

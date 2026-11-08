@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { formatInr, type Product } from '@poozari/shared';
+import type { Product } from '@poozari/shared';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -9,6 +9,7 @@ import { ProductImage } from '@/components/product-card';
 import { MAX_PER_ORDER, QuantityStepper, StockBadge } from '@/components/shop-ui';
 import { Badge, Button, Card, ErrorBox, IconButton, Skeleton, StickyFooter, T, type IconName } from '@/components/ui';
 import { absoluteUrl, api, errorMessage, SITE_URL } from '@/lib/api';
+import { useCurrency } from '@/lib/currency';
 import { t as translate, useI18n } from '@/lib/i18n';
 import { colors, fonts, gradients, radius, space } from '@/theme';
 
@@ -21,6 +22,7 @@ const ASSURANCES: { icon: IconName; title: 'assurance1Title' | 'assurance2Title'
 export default function ProductDetailScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const { t } = useI18n();
+  const { format } = useCurrency();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [product, setProduct] = useState<Product | null>(null);
@@ -123,7 +125,7 @@ export default function ProductDetailScreen() {
           </View>
           <T variant="display">{product.name}</T>
           <View style={styles.priceRow}>
-            <Text style={styles.price}>{formatInr(product.priceInr)}</Text>
+            <Text style={styles.price}>{format(product.priceInr)}</Text>
             <T variant="caption">{t('shop.product.inclusiveTaxes')}</T>
           </View>
           <View style={styles.inline}>
@@ -188,7 +190,7 @@ export default function ProductDetailScreen() {
                 {t('shop.product.orderTotal')}
               </T>
               <T variant="price" style={{ fontSize: 18 }} numberOfLines={1} adjustsFontSizeToFit>
-                {formatInr(product.priceInr * qty)}
+                {format(product.priceInr * qty)}
               </T>
             </View>
             <Button

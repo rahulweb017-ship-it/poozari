@@ -21,6 +21,7 @@ import {
 } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { PriceNote, useCurrency } from '@/lib/currency';
 import { t as translate, useI18n } from '@/lib/i18n';
 import { runPayment, useCheckout } from '@/lib/payments';
 import { colors, radius, space } from '@/theme';
@@ -61,6 +62,7 @@ export default function CheckoutScreen() {
   const { slug, quantity: quantityParam } = useLocalSearchParams<{ slug: string; quantity?: string }>();
   const { user, ready } = useAuth();
   const { t } = useI18n();
+  const { format } = useCurrency();
   const checkout = useCheckout();
 
   const [product, setProduct] = useState<Product | null>(null);
@@ -238,9 +240,9 @@ export default function CheckoutScreen() {
             <T variant="h3" numberOfLines={2}>
               {product.name}
             </T>
-            <T variant="caption">{t('shop.checkout.unitTimesQty', { price: formatInr(product.priceInr), quantity: qty })}</T>
+            <T variant="caption">{t('shop.checkout.unitTimesQty', { price: format(product.priceInr), quantity: qty })}</T>
             <View style={styles.summaryFoot}>
-              <T variant="price">{formatInr(total)}</T>
+              <T variant="price">{format(total)}</T>
               <QuantityStepper value={qty} max={max} onChange={setQuantity} />
             </View>
           </View>
@@ -312,8 +314,8 @@ export default function CheckoutScreen() {
         <Card>
           <T variant="h2">{t('shop.checkout.priceDetails')}</T>
           <Row
-            label={`${t('shop.checkout.subtotal')} (${t('shop.checkout.unitTimesQty', { price: formatInr(product.priceInr), quantity: qty })})`}
-            value={formatInr(total)}
+            label={`${t('shop.checkout.subtotal')} (${t('shop.checkout.unitTimesQty', { price: format(product.priceInr), quantity: qty })})`}
+            value={format(total)}
           />
           <View style={styles.freeRow}>
             <T variant="body" style={{ flex: 1 }}>
@@ -324,7 +326,8 @@ export default function CheckoutScreen() {
             </T>
           </View>
           <Divider style={{ marginVertical: 4 }} />
-          <Row label={t('shop.checkout.total')} value={formatInr(total)} strong />
+          <Row label={t('shop.checkout.total')} value={format(total)} strong />
+          <PriceNote amountInr={total} />
           <View style={styles.secure}>
             <Ionicons name="shield-checkmark" size={16} color={colors.success} />
             <T variant="caption" style={{ flex: 1 }}>

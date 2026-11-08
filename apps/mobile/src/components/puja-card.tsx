@@ -1,11 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { formatInr, type Puja } from '@poozari/shared';
+import type { Puja } from '@poozari/shared';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { T } from './ui';
 import { absoluteUrl, IMAGE_HEADERS, sizedImageUrl } from '@/lib/api';
+import { useCurrency } from '@/lib/currency';
 import { useI18n } from '@/lib/i18n';
 import { LOCATION_ICONS, locationLabel } from '@/lib/labels';
 import { colors, fonts, gradients, radius, shadow } from '@/theme';
@@ -24,6 +25,7 @@ export function PujaImage({ uri, style, width }: { uri?: string; style: object; 
 /** Full-width card for the main puja list. */
 export function PujaCard({ puja }: { puja: Puja }) {
   const { t, loc } = useI18n();
+  const { format } = useCurrency();
   const summary = loc(puja, 'summary');
   const place = puja.temple?.name ?? puja.city?.name;
   return (
@@ -68,7 +70,7 @@ export function PujaCard({ puja }: { puja: Puja }) {
           <View>
             <T variant="caption">{t('puja.card.startingFrom')}</T>
             <T variant="price" style={{ fontSize: 18 }}>
-              {formatInr(puja.startingPriceInr)}
+              {format(puja.startingPriceInr)}
             </T>
           </View>
           <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.cta}>
@@ -84,6 +86,7 @@ export function PujaCard({ puja }: { puja: Puja }) {
 /** Compact card for horizontal carousels. */
 export function PujaTile({ puja }: { puja: Puja }) {
   const { loc } = useI18n();
+  const { format } = useCurrency();
   return (
     <Pressable
       style={({ pressed }) => [styles.tile, pressed && { transform: [{ scale: 0.97 }] }]}
@@ -96,7 +99,7 @@ export function PujaTile({ puja }: { puja: Puja }) {
         </T>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <T variant="price" style={{ fontSize: 15 }}>
-            {formatInr(puja.startingPriceInr)}
+            {format(puja.startingPriceInr)}
           </T>
           {puja.rating ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>

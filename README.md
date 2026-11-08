@@ -772,8 +772,13 @@ password) and land on their own tabs.
   pending, progress, video, review), live darshan (pay to join, HLS/YouTube
   player, captions), shop and orders, temples, teerth and digital pujas, blog,
   enquiry, contact and become-a-pujari forms, account details.
-- Pandit: assigned bookings (accept, schedule, start, complete with a video
-  link), earnings + weekly settlements, availability toggle.
+- Pandit: assigned bookings (accept, schedule, start, complete by recording or
+  choosing a video, or with a video link), earnings + weekly settlements,
+  availability toggle.
+- The currency switcher in the Account tab changes catalogue and pre-payment
+  prices. Razorpay always charges INR, so the pay button and the note under the
+  total show the exact INR amount. Past bookings, orders, pandit earnings and
+  Live Darshan stay in INR.
 - Razorpay Standard Checkout runs inside a WebView (`src/components/razorpay-checkout.tsx`),
   so no native payment SDK is needed; UPI app links are handed to the OS.
 - The iOS app doesn't sell Live Darshan, because Apple requires in-app purchase

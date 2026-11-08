@@ -13,6 +13,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { CurrencyProvider } from '@/lib/currency';
 import { I18nProvider, useI18n } from '@/lib/i18n';
 import { syncPushToken, usePushNavigation } from '@/lib/push';
 import { colors, fonts } from '@/theme';
@@ -42,8 +43,10 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <I18nProvider>
         <AuthProvider>
-          <StatusBar style="dark" />
-          <RootStack />
+          <CurrencyProvider>
+            <StatusBar style="dark" />
+            <RootStack />
+          </CurrencyProvider>
         </AuthProvider>
       </I18nProvider>
     </SafeAreaProvider>

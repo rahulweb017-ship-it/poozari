@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { formatInr, type Product } from '@poozari/shared';
+import type { Product } from '@poozari/shared';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, Text, View, type StyleProp, type ImageStyle } fr
 import { StockBadge } from './shop-ui';
 import { T } from './ui';
 import { IMAGE_HEADERS, sizedImageUrl } from '@/lib/api';
+import { useCurrency } from '@/lib/currency';
 import { useI18n } from '@/lib/i18n';
 import { colors, fonts, gradients, radius, shadow } from '@/theme';
 
@@ -35,6 +36,7 @@ export function ProductImage({
 /** Grid card for the shop: half the screen width, used with numColumns={2}. */
 export function ProductCard({ product }: { product: Product }) {
   const { t } = useI18n();
+  const { format } = useCurrency();
   const soldOut = product.stockQuantity <= 0;
   return (
     <Pressable
@@ -65,7 +67,7 @@ export function ProductCard({ product }: { product: Product }) {
           {product.description || t('shop.product.fallbackDescription')}
         </T>
         <View style={styles.footer}>
-          <T variant="price">{formatInr(product.priceInr)}</T>
+          <T variant="price">{format(product.priceInr)}</T>
           <View style={[styles.go, soldOut && { backgroundColor: colors.line }]}>
             <Ionicons name="arrow-forward" size={14} color={soldOut ? colors.muted : '#fff'} />
           </View>

@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { formatInr, type Puja } from '@poozari/shared';
+import type { Puja } from '@poozari/shared';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -9,6 +9,7 @@ import { PujaImage } from '@/components/puja-card';
 import { Badge, Button, Card, ErrorBox, IconButton, Skeleton, StickyFooter, T, type IconName } from '@/components/ui';
 import type { MessageKey } from '@/i18n';
 import { absoluteUrl, api, errorMessage, SITE_URL } from '@/lib/api';
+import { useCurrency } from '@/lib/currency';
 import { useI18n } from '@/lib/i18n';
 import { LOCATION_ICONS, locationLabel } from '@/lib/labels';
 import { colors, fonts, gradients, radius, shadow, space } from '@/theme';
@@ -24,6 +25,7 @@ export default function PujaDetailScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const insets = useSafeAreaInsets();
   const { t, loc, locList } = useI18n();
+  const { format } = useCurrency();
   const [puja, setPuja] = useState<Puja | null>(null);
   const [packageId, setPackageId] = useState('');
   const [error, setError] = useState('');
@@ -162,7 +164,7 @@ export default function PujaDetailScreen() {
                       <T variant="h3">{loc(p, 'name')}</T>
                       {loc(p, 'description') ? <T variant="caption">{loc(p, 'description')}</T> : null}
                     </View>
-                    <T variant="price">{formatInr(p.priceInr)}</T>
+                    <T variant="price">{format(p.priceInr)}</T>
                   </View>
                   {active && p.inclusions.length ? (
                     <View style={styles.inclusions}>
@@ -247,7 +249,7 @@ export default function PujaDetailScreen() {
               {loc(pkg, 'name')}
             </T>
             <T variant="price" style={{ fontSize: 20 }}>
-              {formatInr(pkg.priceInr)}
+              {format(pkg.priceInr)}
             </T>
           </View>
           <Button

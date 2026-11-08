@@ -92,6 +92,10 @@ export default defineMessages({
       inDay: 'in 1 day',
       inDays: 'in {n} days',
     },
+    currency: {
+      label: 'Currency',
+      chargedAs: 'You will be charged {amount}. Your bank does the conversion.',
+    },
     language: {
       label: 'Language',
       en: 'English',
@@ -200,6 +204,10 @@ export default defineMessages({
       inHours: '{h} घंटे {m} मिनट में',
       inDay: '1 दिन में',
       inDays: '{n} दिन में',
+    },
+    currency: {
+      label: 'मुद्रा',
+      chargedAs: 'आपसे {amount} लिए जाएँगे। मुद्रा का रूपांतरण आपका बैंक करेगा।',
     },
     language: {
       label: 'भाषा',

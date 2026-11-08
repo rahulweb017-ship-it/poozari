@@ -22,6 +22,7 @@ import {
 import type { MessageKey } from '@/i18n';
 import { absoluteUrl, api, errorMessage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { PriceNote, useCurrency } from '@/lib/currency';
 import { useI18n } from '@/lib/i18n';
 import { runPayment, useCheckout } from '@/lib/payments';
 import { colors, radius, space } from '@/theme';
@@ -56,6 +57,7 @@ export default function BookScreen() {
   const { slug, packageId } = useLocalSearchParams<{ slug: string; packageId?: string }>();
   const checkout = useCheckout();
   const { t, loc } = useI18n();
+  const { format } = useCurrency();
 
   const [puja, setPuja] = useState<Puja | null>(null);
   const [addons, setAddons] = useState<Addon[]>([]);
@@ -190,7 +192,7 @@ export default function BookScreen() {
               {loc(puja, 'title')}
             </T>
             <T variant="caption">{loc(pkg, 'name')}</T>
-            <T variant="price">{formatInr(pkg.priceInr)}</T>
+            <T variant="price">{format(pkg.priceInr)}</T>
           </View>
         </Card>
 
@@ -278,7 +280,7 @@ export default function BookScreen() {
                     ) : null}
                   </View>
                   <T variant="bodyStrong" color={colors.accent}>
-                    +{formatInr(a.priceInr)}
+                    +{format(a.priceInr)}
                   </T>
                 </Pressable>
               );
@@ -294,12 +296,13 @@ export default function BookScreen() {
           <T variant="h3" style={{ marginBottom: 4 }}>
             {t('booking.form.priceDetails')}
           </T>
-          <Row label={loc(pkg, 'name')} value={formatInr(pkg.priceInr)} />
+          <Row label={loc(pkg, 'name')} value={format(pkg.priceInr)} />
           {chosen.map((a) => (
-            <Row key={a.id} label={loc(a, 'name')} value={formatInr(a.priceInr)} />
+            <Row key={a.id} label={loc(a, 'name')} value={format(a.priceInr)} />
           ))}
           <Divider style={{ marginVertical: 6 }} />
-          <Row label={t('booking.form.totalPayable')} value={formatInr(total)} strong />
+          <Row label={t('booking.form.totalPayable')} value={format(total)} strong />
+          <PriceNote amountInr={total} />
           <View style={styles.secure}>
             <Ionicons name="shield-checkmark" size={16} color={colors.success} />
             <T variant="caption" style={{ flex: 1 }}>

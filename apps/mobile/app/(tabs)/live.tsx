@@ -1,4 +1,4 @@
-import { formatInr, LiveSessionStatus, type LiveSession } from '@poozari/shared';
+import { LiveSessionStatus, type LiveSession } from '@poozari/shared';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
@@ -8,6 +8,7 @@ import { SignInPrompt } from '@/components/sign-in-prompt';
 import { Badge, EmptyState, ErrorBox, Ionicons, SkeletonList, T } from '@/components/ui';
 import { api, errorMessage, IMAGE_HEADERS, sizedImageUrl } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { useCurrency } from '@/lib/currency';
 import { useI18n } from '@/lib/i18n';
 import { formatDateTime, timeUntil } from '@/lib/labels';
 import { canBuyLiveInApp } from '@/lib/live';
@@ -96,6 +97,7 @@ export default function LiveListScreen() {
 
 function LiveCard({ session }: { session: LiveSession }) {
   const { t } = useI18n();
+  const { format } = useCurrency();
   const isLive = session.status === LiveSessionStatus.LIVE;
   const thumb = sizedImageUrl(session.thumbnailUrl);
   const countdown = isLive ? '' : timeUntil(session.scheduledAt);
@@ -152,7 +154,7 @@ function LiveCard({ session }: { session: LiveSession }) {
         </View>
         <View style={[styles.footer, !canBuyLiveInApp && { justifyContent: 'flex-end' }]}>
           {canBuyLiveInApp ? (
-            <T variant="price">{session.joinPriceInr > 0 ? formatInr(session.joinPriceInr) : t('live.badges.free')}</T>
+            <T variant="price">{session.joinPriceInr > 0 ? format(session.joinPriceInr) : t('live.badges.free')}</T>
           ) : null}
           <View style={styles.cta}>
             <Text style={styles.ctaText}>{session.hasAccess ? (isLive ? t('live.list.watchNow') : t('live.list.view')) : t('live.list.join')}</Text>
