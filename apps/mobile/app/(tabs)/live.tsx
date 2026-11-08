@@ -4,27 +4,33 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, RefreshControl, SectionList, StyleSheet, Text, View } from 'react-native';
+import { SignInPrompt } from '@/components/sign-in-prompt';
 import { Badge, EmptyState, ErrorBox, Ionicons, SkeletonList, T } from '@/components/ui';
 import { api, errorMessage, IMAGE_HEADERS, sizedImageUrl } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { formatDateTime, timeUntil } from '@/lib/labels';
+import { canBuyLiveInApp } from '@/lib/live';
 import { colors, fonts, gradients, radius, shadow, space } from '@/theme';
 
 export default function LiveListScreen() {
   const { t } = useI18n();
+  const { user, ready } = useAuth();
   const [sessions, setSessions] = useState<LiveSession[] | null>(null);
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     setError('');
+    // Wait for the stored session, so a joined list isn't requested without a token.
+    if (!canBuyLiveInApp && !user) return;
     try {
-      setSessions(await api.listLiveSessions());
+      setSessions(await (canBuyLiveInApp ? api.listLiveSessions() : api.myLiveSessions()));
     } catch (e) {
       setError(errorMessage(e, t('live.list.loadError')));
       setSessions((s) => s ?? []);
     }
-  }, [t]);
+  }, [t, user]);
 
   useFocusEffect(
     useCallback(() => {
@@ -32,6 +38,9 @@ export default function LiveListScreen() {
     }, [load]),
   );
 
+  if (!canBuyLiveInApp && ready && !user) {
+    return <SignInPrompt icon="radio-outline" message={t('live.list.signInPrompt')} next="/(tabs)/live" />;
+  }
   if (!sessions) return <SkeletonList count={2} />;
 
   const live = sessions.filter((s) => s.status === LiveSessionStatus.LIVE);
@@ -56,8 +65,8 @@ export default function LiveListScreen() {
       ListEmptyComponent={
         <EmptyState
           icon="radio-outline"
-          title={t('live.list.emptyTitle')}
-          text={t('live.list.emptyText')}
+          title={canBuyLiveInApp ? t('live.list.emptyTitle') : t('live.list.joinedEmptyTitle')}
+          text={canBuyLiveInApp ? t('live.list.emptyText') : t('live.list.joinedEmptyText')}
         />
       }
       renderSectionHeader={({ section }) => (
@@ -65,7 +74,7 @@ export default function LiveListScreen() {
           {section.key === 'live' ? <View style={styles.liveDot} /> : null}
           <View style={{ flex: 1 }}>
             <T variant="h2">{section.title}</T>
-            <T variant="caption">{section.subtitle}</T>
+            {canBuyLiveInApp ? <T variant="caption">{section.subtitle}</T> : null}
           </View>
         </View>
       )}
@@ -141,8 +150,10 @@ function LiveCard({ session }: { session: LiveSession }) {
             </View>
           ) : null}
         </View>
-        <View style={styles.footer}>
-          <T variant="price">{session.joinPriceInr > 0 ? formatInr(session.joinPriceInr) : t('live.badges.free')}</T>
+        <View style={[styles.footer, !canBuyLiveInApp && { justifyContent: 'flex-end' }]}>
+          {canBuyLiveInApp ? (
+            <T variant="price">{session.joinPriceInr > 0 ? formatInr(session.joinPriceInr) : t('live.badges.free')}</T>
+          ) : null}
           <View style={styles.cta}>
             <Text style={styles.ctaText}>{session.hasAccess ? (isLive ? t('live.list.watchNow') : t('live.list.view')) : t('live.list.join')}</Text>
             <Ionicons name="arrow-forward" size={14} color={colors.accent} />

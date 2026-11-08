@@ -59,7 +59,7 @@ export class LiveService {
     }
     // Only reveal the stream when it's actually live and the viewer paid.
     const includePlayback = hasAccess && session.status === LiveSessionStatus.LIVE;
-    return serializeLiveSession(session, { includePlayback });
+    return serializeLiveSession(session, { includePlayback, hasAccess });
   }
 
   /* ----------------------------- Customer ----------------------------- */
@@ -158,6 +158,16 @@ export class LiveService {
       orderBy: { createdAt: 'desc' },
     });
     return rows.map(serializeLiveAccess);
+  }
+
+  /** Sessions the customer holds a PAID ticket for. The stream comes from `getPublic`. */
+  async mySessions(customerId: string) {
+    const sessions = await this.prisma.liveSession.findMany({
+      where: { accesses: { some: { customerId, status: LiveAccessStatus.PAID } } },
+      include: liveInclude,
+      orderBy: { scheduledAt: 'desc' },
+    });
+    return sessions.map((s) => serializeLiveSession(s, { hasAccess: true }));
   }
 
   /* ------------------------------- Admin ------------------------------- */

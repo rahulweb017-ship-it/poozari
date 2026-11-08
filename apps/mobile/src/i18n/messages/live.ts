@@ -15,6 +15,9 @@ export default defineMessages({
       watchNow: 'Watch now',
       view: 'View',
       join: 'Join',
+      signInPrompt: 'Sign in to see the live darshans you have joined.',
+      joinedEmptyTitle: 'No darshans to show',
+      joinedEmptyText: 'Live darshans you have joined appear here. Pull down to refresh.',
     },
     badges: {
       live: 'LIVE',
@@ -50,6 +53,8 @@ export default defineMessages({
       payJoin: 'Pay & join',
       joinNow: 'Join now',
       signInJoin: 'Sign in to join',
+      unavailableTitle: 'Not available',
+      unavailableText: 'This darshan is not available here.',
     },
   },
   hi: {
@@ -66,6 +71,9 @@ export default defineMessages({
       watchNow: 'अभी देखें',
       view: 'देखें',
       join: 'जुड़ें',
+      signInPrompt: 'जिन लाइव दर्शन से आप जुड़े हैं, उन्हें देखने के लिए साइन इन करें।',
+      joinedEmptyTitle: 'दिखाने के लिए कोई दर्शन नहीं',
+      joinedEmptyText: 'जिन लाइव दर्शन से आप जुड़े हैं, वे यहाँ दिखाई देंगे। ताज़ा करने के लिए नीचे खींचें।',
     },
     badges: {
       live: 'लाइव',
@@ -101,6 +109,8 @@ export default defineMessages({
       payJoin: 'भुगतान करके जुड़ें',
       joinNow: 'अभी जुड़ें',
       signInJoin: 'जुड़ने के लिए साइन इन करें',
+      unavailableTitle: 'उपलब्ध नहीं',
+      unavailableText: 'यह दर्शन यहाँ उपलब्ध नहीं है।',
     },
   },
 });

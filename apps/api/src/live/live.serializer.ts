@@ -8,8 +8,13 @@ function iso(v: any): string {
  * Serialize a live session for API output.
  * playbackUrl is only included when `includePlayback` is true — i.e. the
  * requester has a PAID ticket (or is staff) and the session is live.
+ * `hasAccess` is separate because a ticket holder has access before the session
+ * goes live, when the stream is still withheld. It defaults to `includePlayback`.
  */
-export function serializeLiveSession(s: any, opts?: { includePlayback?: boolean }): LiveSession {
+export function serializeLiveSession(
+  s: any,
+  opts?: { includePlayback?: boolean; hasAccess?: boolean },
+): LiveSession {
   const includePlayback = opts?.includePlayback ?? false;
   return {
     id: s.id,
@@ -31,7 +36,7 @@ export function serializeLiveSession(s: any, opts?: { includePlayback?: boolean 
           experienceYears: s.pandit.experienceYears,
         }
       : null,
-    hasAccess: opts?.includePlayback ?? false,
+    hasAccess: opts?.hasAccess ?? includePlayback,
     viewerCount: s._count?.accesses,
     createdAt: iso(s.createdAt),
   };

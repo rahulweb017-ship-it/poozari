@@ -767,6 +767,10 @@ password) and land on their own tabs.
   link), earnings + weekly settlements, availability toggle.
 - Razorpay Standard Checkout runs inside a WebView (`src/components/razorpay-checkout.tsx`),
   so no native payment SDK is needed; UPI app links are handed to the OS.
+- The iOS app doesn't sell Live Darshan, because Apple requires in-app purchase
+  for one-to-many live sessions. It lists only sessions the viewer already has
+  a ticket for, with no prices or buy prompts (`src/lib/live.ts`). Keep it free
+  of any pointer to buying elsewhere, which App Review also objects to.
 - The login screen offers email only unless a build sets
   `EXPO_PUBLIC_PHONE_LOGIN_ENABLED=true`. Set it to match the API's
   `PHONE_LOGIN_ENABLED`, which refuses SMS codes when off.

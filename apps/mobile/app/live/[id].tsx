@@ -16,6 +16,7 @@ import {
   Badge,
   Button,
   Card,
+  EmptyState,
   ErrorBox,
   InfoRow,
   Ionicons,
@@ -28,12 +29,13 @@ import { api, errorMessage, IMAGE_HEADERS, sizedImageUrl } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { formatDateTime, timeUntil } from '@/lib/labels';
+import { canBuyLiveInApp } from '@/lib/live';
 import { runPayment, useCheckout } from '@/lib/payments';
 import { colors, fonts, gradients, radius, space } from '@/theme';
 
 export default function LiveDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { user } = useAuth();
+  const { user, ready } = useAuth();
   const checkout = useCheckout();
   const { t, loc } = useI18n();
   const [session, setSession] = useState<LiveSession | null>(null);
@@ -112,7 +114,17 @@ export default function LiveDetailScreen() {
     }
   }
 
-  if (!session) {
+  // Reached by a link: nothing about the session is shown, including how to buy it.
+  if (!canBuyLiveInApp && ready && session && !session.hasAccess) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', backgroundColor: colors.background }}>
+        <Stack.Screen options={{ title: t('live.detail.title') }} />
+        <EmptyState icon="radio-outline" title={t('live.detail.unavailableTitle')} text={t('live.detail.unavailableText')} />
+      </View>
+    );
+  }
+
+  if (!session || (!canBuyLiveInApp && !ready)) {
     return error ? (
       <Screen>
         <ErrorBox message={error} />
@@ -127,7 +139,7 @@ export default function LiveDetailScreen() {
 
   const isEnded = session.status === LiveSessionStatus.ENDED;
   const thumb = sizedImageUrl(session.thumbnailUrl);
-  const showJoinBar = !session.hasAccess && !isEnded;
+  const showJoinBar = canBuyLiveInApp && !session.hasAccess && !isEnded;
   const countdown = !isLive && !isEnded ? timeUntil(session.scheduledAt) : '';
 
   return (
@@ -235,7 +247,7 @@ export default function LiveDetailScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <T variant="h3">{t('live.detail.thanksTitle')}</T>
-              <T variant="caption">{t('live.detail.thanksText')}</T>
+              {canBuyLiveInApp ? <T variant="caption">{t('live.detail.thanksText')}</T> : null}
             </View>
           </Card>
         ) : null}

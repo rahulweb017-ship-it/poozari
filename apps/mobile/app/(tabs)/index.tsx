@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { PujaLocationType, type LiveSession, type Puja } from '@poozari/shared';
+import { LiveSessionStatus, PujaLocationType, type LiveSession, type Puja } from '@poozari/shared';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
@@ -23,6 +23,7 @@ import { useAuth } from '@/lib/auth';
 import type { MessageKey } from '@/i18n';
 import { useI18n } from '@/lib/i18n';
 import { greeting, LOCATION_ICONS, locationLabel } from '@/lib/labels';
+import { canBuyLiveInApp } from '@/lib/live';
 import { colors, fonts, gradients, radius, shadow, space } from '@/theme';
 
 const LOCATIONS = [PujaLocationType.HOME, PujaLocationType.TEMPLE, PujaLocationType.TEERTH, PujaLocationType.DIGITAL];
@@ -42,13 +43,20 @@ export default function HomeScreen() {
   const [filter, setFilter] = useState<PujaLocationType | ''>('');
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
+  // Where the joined list is shown instead of the public one, it depends on who is signed in.
+  const joinedLiveUser = canBuyLiveInApp ? null : (user?.id ?? null);
 
   const load = useCallback(async () => {
     setError('');
     try {
       const [list, liveNow] = await Promise.all([
         api.listPujas(),
-        api.listLiveSessions('live').catch(() => [] as LiveSession[]),
+        (canBuyLiveInApp
+          ? api.listLiveSessions('live')
+          : joinedLiveUser
+            ? api.myLiveSessions().then((all) => all.filter((s) => s.status === LiveSessionStatus.LIVE))
+            : Promise.resolve([])
+        ).catch(() => [] as LiveSession[]),
       ]);
       setPujas(list.filter((p) => p.isActive !== false));
       setLive(liveNow);
@@ -56,7 +64,7 @@ export default function HomeScreen() {
       setError(errorMessage(e, t('home.errors.load')));
       setPujas((p) => p ?? []);
     }
-  }, []);
+  }, [joinedLiveUser]);
 
   useEffect(() => {
     load();
@@ -276,7 +284,7 @@ function LiveNowCard({ session }: { session: LiveSession }) {
           <Text style={styles.liveTitle} numberOfLines={2}>
             {session.title}
           </Text>
-          <Text style={styles.liveSub}>{t('home.live.join')}</Text>
+          <Text style={styles.liveSub}>{canBuyLiveInApp ? t('home.live.join') : t('live.list.watchNow')}</Text>
         </View>
         <Ionicons name="chevron-forward" size={22} color="#fff" />
       </LinearGradient>

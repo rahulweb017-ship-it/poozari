@@ -633,6 +633,9 @@ export class PoozariClient {
   myLiveAccess() {
     return this.get<LiveAccess[]>('/live/me/access');
   }
+  myLiveSessions() {
+    return this.get<LiveSession[]>('/live/me/sessions');
+  }
 
   /* Live Darshan (admin) */
   adminListLive() {

@@ -82,6 +82,11 @@ export class LiveCustomerController {
   myAccess(@CurrentUser() user: JwtPayload) {
     return this.live.myAccess(user.sub);
   }
+
+  @Get('me/sessions')
+  mySessions(@CurrentUser() user: JwtPayload) {
+    return this.live.mySessions(user.sub);
+  }
 }
 
 /** Admin endpoints: full management of live sessions. */
