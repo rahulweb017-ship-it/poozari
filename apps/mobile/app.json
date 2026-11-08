@@ -37,6 +37,14 @@
       "@react-native-community/datetimepicker",
       "expo-notifications",
       [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Poozari uses your camera so you can record the puja for the devotee who booked it.",
+          "microphonePermission": "Poozari uses your microphone to record sound in the puja video for the devotee who booked it.",
+          "photosPermission": "Poozari uses your photo library so you can choose a recorded puja video to send to the devotee who booked it."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash.png",

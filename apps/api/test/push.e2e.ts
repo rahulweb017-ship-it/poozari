@@ -26,12 +26,17 @@ let respond: (messages: Sent[]) => { status: number; body: unknown } = (messages
 const customers: string[] = [];
 const expoToken = () => `ExponentPushToken[${unique()}]`;
 
-async function waitForPush(count = 1): Promise<Sent[]> {
+/**
+ * Waits by recipient: sends are fire-and-forget, so one from an earlier test can
+ * still arrive after this test has started.
+ */
+async function waitForPush(to: string): Promise<Sent> {
   for (let i = 0; i < 40; i++) {
-    if (received.length >= count) return received;
+    const message = received.find((m) => m.to === to);
+    if (message) return message;
     await new Promise((r) => setTimeout(r, 50));
   }
-  assert.fail(`Expected ${count} push message(s), got ${received.length}`);
+  assert.fail(`Expected a push message to ${to}`);
 }
 
 async function customerWithDevice(lang: 'en' | 'hi' = 'en') {
@@ -143,8 +148,7 @@ test('a paid booking sends one confirmation, in the phone language, with no pers
   const res = await call('POST', `/payments/${booking.id}/verify`, { token: c.token, body: verifyBody(orderId) });
   assert.ok(res.status < 300, JSON.stringify(res.body));
 
-  const [message] = await waitForPush();
-  assert.equal(message.to, c.device);
+  const message = await waitForPush(c.device);
   assert.equal(message.title, 'बुकिंग की पुष्टि हो गई');
   assert.equal(message.data.url, `/booking/${booking.id}`);
   for (const secret of ['Asha', 'Bharadwaj', '9000000001']) assert.ok(!message.body.includes(secret));
@@ -152,7 +156,7 @@ test('a paid booking sends one confirmation, in the phone language, with no pers
   // Verifying again, as a racing webhook would, doesn't notify twice.
   await call('POST', `/payments/${booking.id}/verify`, { token: c.token, body: verifyBody(orderId) });
   await new Promise((r) => setTimeout(r, 300));
-  assert.equal(received.length, 1);
+  assert.equal(received.filter((m) => m.to === c.device).length, 1);
 });
 
 test('a dead token is removed and an outage never fails the payment', { skip }, async () => {
@@ -164,7 +168,7 @@ test('a dead token is removed and an outage never fails the payment', { skip }, 
     body: { data: [{ status: 'error', details: { error: 'DeviceNotRegistered' } }] },
   });
   await call('POST', `/payments/${first.booking.id}/verify`, { token: dead.token, body: verifyBody(first.orderId) });
-  await waitForPush();
+  await waitForPush(dead.device);
   for (let i = 0; i < 40 && (await prisma.deviceToken.count({ where: { token: dead.device } })); i++) {
     await new Promise((r) => setTimeout(r, 50));
   }
@@ -219,8 +223,7 @@ test('assigning tells the pandit, and the video tells the customer', { skip }, a
       body: { panditId: profile.id },
     });
     assert.ok(assigned.status < 300, JSON.stringify(assigned.body));
-    const [toPandit] = await waitForPush();
-    assert.equal(toPandit.to, panditDevice);
+    const toPandit = await waitForPush(panditDevice);
     assert.equal(toPandit.title, 'New booking assigned');
     assert.equal(toPandit.data.url, '/pandit');
 
@@ -230,8 +233,7 @@ test('assigning tells the pandit, and the video tells the customer', { skip }, a
       body: { videoUrl: 'https://example.com/pooja.mp4' },
     });
     assert.ok(done.status < 300, JSON.stringify(done.body));
-    const [toCustomer] = await waitForPush();
-    assert.equal(toCustomer.to, c.device);
+    const toCustomer = await waitForPush(c.device);
     assert.equal(toCustomer.title, 'Your pooja video is ready');
     assert.equal(toCustomer.data.url, `/booking/${booking.id}`);
   } finally {

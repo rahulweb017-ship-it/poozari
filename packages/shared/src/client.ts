@@ -615,10 +615,18 @@ export class PoozariClient {
   panditUploadVideo(bookingId: string, data: { videoUrl: string; thumbnailUrl?: string }) {
     return this.post<Booking>(`/pandit/bookings/${bookingId}/video`, data);
   }
-  /** Upload a recorded video file (multipart) for a booking. */
-  panditUploadVideoFile(bookingId: string, file: Blob, filename = 'pooja.webm') {
+  /**
+   * Upload a recorded video file (multipart) for a booking. Browsers pass a Blob.
+   * React Native has no Blob for a file on disk, so it passes the file's location.
+   */
+  panditUploadVideoFile(
+    bookingId: string,
+    file: Blob | { uri: string; name: string; type: string },
+    filename = 'pooja.webm',
+  ) {
     const form = new FormData();
-    form.append('file', file, filename);
+    if (file instanceof Blob) form.append('file', file, filename);
+    else form.append('file', file as unknown as Blob);
     return this.upload<Booking>(`/pandit/bookings/${bookingId}/video-file`, form);
   }
 

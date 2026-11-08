@@ -1,8 +1,10 @@
 import { BookingStatus, formatInr, type Booking } from '@poozari/shared';
 import * as Haptics from 'expo-haptics';
+import * as ImagePicker from 'expo-image-picker';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import {
   Button,
   Card,
@@ -34,12 +36,24 @@ const DONE = new Set<BookingStatus>([BookingStatus.COMPLETED, BookingStatus.CANC
 
 type Filter = 'active' | 'done';
 
+/** The API's limit for a video file (VIDEO_MAX_BYTES). */
+const VIDEO_MAX_BYTES = 500 * 1024 * 1024;
+const KEEP_AWAKE_TAG = 'video-upload';
+
+function uploadableFile(asset: ImagePicker.ImagePickerAsset) {
+  const name = asset.fileName ?? asset.uri.split('/').pop() ?? 'pooja.mp4';
+  return { uri: asset.uri, name, type: asset.mimeType ?? 'video/mp4' };
+}
+
 export default function PanditBookingsScreen() {
   const { t, loc } = useI18n();
   const [bookings, setBookings] = useState<Booking[] | null>(null);
   const [filter, setFilter] = useState<Filter>('active');
   const [videoUrl, setVideoUrl] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
+  const [uploading, setUploading] = useState<string | null>(null);
+  // Kept after a failed upload, so a retry doesn't mean recording the puja again.
+  const [failedUpload, setFailedUpload] = useState<Record<string, ImagePicker.ImagePickerAsset>>({});
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
 
@@ -95,6 +109,62 @@ export default function PanditBookingsScreen() {
         },
       },
     ]);
+  }
+
+  async function upload(b: Booking, asset: ImagePicker.ImagePickerAsset) {
+    setBusy(b.id);
+    setUploading(b.id);
+    setError('');
+    setFailedUpload(({ [b.id]: _done, ...rest }) => rest);
+    await activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => undefined);
+    try {
+      await api.panditUploadVideoFile(b.id, uploadableFile(asset));
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+      await load();
+    } catch (e) {
+      setFailedUpload((s) => ({ ...s, [b.id]: asset }));
+      setError(errorMessage(e, t('pandit.bookings.uploadFailed')));
+    } finally {
+      deactivateKeepAwake(KEEP_AWAKE_TAG).catch(() => undefined);
+      setUploading(null);
+      setBusy(null);
+    }
+  }
+
+  async function pickVideo(b: Booking, source: 'camera' | 'library') {
+    setError('');
+    try {
+      if (source === 'camera') {
+        const { granted } = await ImagePicker.requestCameraPermissionsAsync();
+        if (!granted) {
+          setError(t('pandit.bookings.cameraDenied'));
+          return;
+        }
+      }
+      const result =
+        source === 'camera'
+          ? await ImagePicker.launchCameraAsync({
+              mediaTypes: ['videos'],
+              videoQuality: ImagePicker.UIImagePickerControllerQualityType.Medium,
+            })
+          : await ImagePicker.launchImageLibraryAsync({
+              mediaTypes: ['videos'],
+              // Re-encoded on iOS: smaller, and H.264 plays on more devices than HEVC.
+              videoExportPreset: ImagePicker.VideoExportPreset.H264_1280x720,
+            });
+      const asset = result.canceled ? undefined : result.assets[0];
+      if (!asset) return;
+      if (asset.fileSize && asset.fileSize > VIDEO_MAX_BYTES) {
+        setError(t('pandit.bookings.tooLarge'));
+        return;
+      }
+      Alert.alert(t('pandit.bookings.confirmTitle'), t('pandit.bookings.uploadConfirmText'), [
+        { text: t('common.actions.cancel'), style: 'cancel' },
+        { text: t('pandit.bookings.confirmOk'), onPress: () => upload(b, asset) },
+      ]);
+    } catch (e) {
+      setError(errorMessage(e, t('pandit.bookings.uploadFailed')));
+    }
   }
 
   if (!bookings) return <SkeletonList count={3} image={false} />;
@@ -228,6 +298,43 @@ export default function PanditBookingsScreen() {
                 ) : null}
                 {canComplete ? (
                   <>
+                    <T variant="h3">{t('pandit.bookings.uploadTitle')}</T>
+                    {uploading === b.id ? (
+                      <View style={styles.uploading}>
+                        <ActivityIndicator color={colors.accent} />
+                        <T variant="caption" style={{ flex: 1 }}>
+                          {t('pandit.bookings.uploading')}
+                        </T>
+                      </View>
+                    ) : failedUpload[b.id] ? (
+                      <Button
+                        title={t('pandit.bookings.retryUpload')}
+                        icon="refresh"
+                        disabled={busy === b.id}
+                        onPress={() => upload(b, failedUpload[b.id])}
+                      />
+                    ) : (
+                      <View style={styles.uploadRow}>
+                        <Button
+                          title={t('pandit.bookings.record')}
+                          icon="videocam"
+                          size="md"
+                          disabled={busy === b.id}
+                          style={{ flex: 1 }}
+                          onPress={() => pickVideo(b, 'camera')}
+                        />
+                        <Button
+                          title={t('pandit.bookings.chooseVideo')}
+                          icon="images-outline"
+                          variant="secondary"
+                          size="md"
+                          disabled={busy === b.id}
+                          style={{ flex: 1 }}
+                          onPress={() => pickVideo(b, 'library')}
+                        />
+                      </View>
+                    )}
+                    <T variant="caption">{t('pandit.bookings.orLink')}</T>
                     <Input
                       label={t('pandit.bookings.videoLabel')}
                       icon="link-outline"
@@ -279,6 +386,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   section: { paddingHorizontal: space.lg, paddingVertical: space.md },
+  uploadRow: { flexDirection: 'row', gap: space.md },
+  uploading: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
   note: { flexDirection: 'row', gap: 8, borderRadius: radius.sm, padding: 10, alignItems: 'flex-start' },
   noteText: { flex: 1, fontFamily: fonts.medium, fontSize: 13, lineHeight: 18 },
 });
