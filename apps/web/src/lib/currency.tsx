@@ -7,7 +7,15 @@ import {
   formatMoney,
   type Currency,
 } from '@poozari/shared';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 
 interface CurrencyContextValue {
   /** Currency the reader is browsing in. Prices are only *displayed* in it. */
@@ -51,7 +59,7 @@ export function CurrencyProvider({
   children,
   initialCode,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   initialCode?: string;
 }) {
   const [options, setOptions] = useState<Currency[]>(DEFAULT_CURRENCIES);

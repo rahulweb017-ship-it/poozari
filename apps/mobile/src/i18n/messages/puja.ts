@@ -1,0 +1,66 @@
+import { defineMessages } from '../types';
+
+export default defineMessages({
+  en: {
+    card: {
+      startingFrom: 'Starting from',
+      book: 'Book',
+    },
+    detail: {
+      reviews: '{rating} · {n} reviews',
+      whatYouGet: 'What you get',
+      choosePackage: 'Choose your package',
+      about: 'About this puja',
+      readMore: 'Read more',
+      showLess: 'Show less',
+      howItWorks: 'How it works',
+      bookNow: 'Book now',
+      shareMessage: '{title} on Poozari: {url}',
+      askTitle: 'Have a question about this puja?',
+      askText: 'Ask about the vidhi, samagri, muhurat or a custom arrangement. Our team will get back to you.',
+      askAction: 'Ask a question',
+      loadError: 'Could not load this puja.',
+    },
+    steps: {
+      step1Title: 'Book & pay',
+      step1Text: 'Pick a package, date and sankalp details.',
+      step2Title: 'Pandit assigned',
+      step2Text: 'A verified pandit confirms your puja.',
+      step3Title: 'Puja performed',
+      step3Text: 'Full Vedic vidhi on the shubh muhurat.',
+      step4Title: 'Video & prasad',
+      step4Text: 'Watch the recording in the app.',
+    },
+  },
+  hi: {
+    card: {
+      startingFrom: 'आरंभिक मूल्य',
+      book: 'बुक करें',
+    },
+    detail: {
+      reviews: '{rating} · {n} समीक्षाएँ',
+      whatYouGet: 'इस पूजा में सम्मिलित सेवाएँ',
+      choosePackage: 'अपना पैकेज चुनें',
+      about: 'इस पूजा के बारे में',
+      readMore: 'और पढ़ें',
+      showLess: 'कम दिखाएँ',
+      howItWorks: 'यह कैसे काम करता है',
+      bookNow: 'अभी बुक करें',
+      shareMessage: 'Poozari पर {title}: {url}',
+      askTitle: 'इस पूजा के बारे में कोई प्रश्न है?',
+      askText: 'विधि, सामग्री, मुहूर्त या विशेष व्यवस्था के बारे में पूछें। हमारी टीम आपसे संपर्क करेगी।',
+      askAction: 'प्रश्न पूछें',
+      loadError: 'यह पूजा लोड नहीं हो सकी।',
+    },
+    steps: {
+      step1Title: 'बुक करें और भुगतान करें',
+      step1Text: 'पैकेज, तिथि और संकल्प का विवरण चुनें।',
+      step2Title: 'पंडित नियुक्त',
+      step2Text: 'एक सत्यापित पंडित जी आपकी पूजा की पुष्टि करते हैं।',
+      step3Title: 'पूजा संपन्न',
+      step3Text: 'शुभ मुहूर्त पर संपूर्ण वैदिक विधि से।',
+      step4Title: 'वीडियो और प्रसाद',
+      step4Text: 'पूजा की रिकॉर्डिंग ऐप में देखें।',
+    },
+  },
+});

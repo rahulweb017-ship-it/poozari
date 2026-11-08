@@ -15,7 +15,7 @@ verified pandit auto-assigned by area, and receive a recorded pooja video + pras
 apps/
   api/      NestJS + Prisma (PostgreSQL) REST API
   web/      Next.js (App Router) — public site + all 3 panels
-  mobile/   Expo / React Native (Phase 3)
+  mobile/   Expo / React Native Android app (devotee + pandit)
 packages/
   shared/   Shared TypeScript types, Zod validation, API client
 ```
@@ -751,6 +751,36 @@ localhost).
   400 before Razorpay is called, and the SDK's `statusCode: 401` on bad
   credentials matches the 401 mapping.
 - None of the new UI has been clicked through in a browser.
+
+## Android app (`apps/mobile`)
+Expo SDK 58 + expo-router, using the same `PoozariClient` from
+`@poozari/shared` as the web. One app serves both roles: devotees sign in with
+a mobile/email OTP (or password); pandits use "Pandit login" (email +
+password) and land on their own tabs.
+
+- Devotee: pujas list (search + location filter), puja detail with packages,
+  booking form with add-ons and Razorpay, my bookings, booking detail (pay
+  pending, progress, video, review), live darshan (pay to join, HLS/YouTube
+  player, captions), account details.
+- Pandit: assigned bookings (accept, schedule, start, complete with a video
+  link), earnings + weekly settlements, availability toggle.
+- Razorpay Standard Checkout runs inside a WebView (`src/components/razorpay-checkout.tsx`),
+  so no native payment SDK is needed; UPI app links are handed to Android.
+- API base URL comes from `app.json` → `extra.apiUrl` (production
+  `https://poozari.com/api`). Point a dev build at a local API with
+  `EXPO_PUBLIC_API_URL=http://10.0.2.2:4000/api` (emulator) or your LAN IP.
+
+```bash
+pnpm --filter @poozari/shared build          # the app imports shared's dist
+cd apps/mobile
+npx expo start                               # dev server (Expo Go or a dev build)
+npx expo prebuild --platform android         # generate android/ (git-ignored)
+cd android && gradlew assembleRelease        # APK in app/build/outputs/apk/release
+```
+
+The generated release build is signed with the debug keystore, which is fine
+for testing. For the Play Store, create an upload keystore (or use
+`eas build -p android`) and build an `.aab` with `gradlew bundleRelease`.
 
 ## Build phases
 - **Phase 0** Foundation: monorepo, schema, auth/RBAC. ✅ in progress

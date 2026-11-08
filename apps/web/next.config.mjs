@@ -8,6 +8,9 @@ const nextConfig = {
   transpilePackages: ['@poozari/shared'],
   images: {
     remotePatterns: [{ protocol: 'https', hostname: '**' }],
+    // Uploads get unique file names and are never edited in place, so resized copies
+    // can be kept for a month instead of being re-generated after the 60 s default.
+    minimumCacheTTL: 60 * 60 * 24 * 30,
   },
   async headers() {
     // Banner files are never edited in place: replace one under a new name.

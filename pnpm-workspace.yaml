@@ -4,6 +4,17 @@ packages:
 
 verifyDepsBeforeRun: false
 
+# The web app uses React 18 types and the mobile app React 19. This library does not
+# declare @types/react, so its `react` import otherwise picks up whichever version
+# pnpm hoisted and the mobile type check breaks.
+packageExtensions:
+  react-native-safe-area-context:
+    peerDependencies:
+      '@types/react': '*'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+
 allowBuilds:
   '@nestjs/core': true
   # Native postinstalls pulled in transitively. Everything builds with them
@@ -14,4 +25,6 @@ allowBuilds:
   '@swc/core': false
   esbuild: true
   prisma: true
+  # Ships prebuilt binaries (@img/sharp-*); its script only builds from source as a fallback.
+  sharp: false
   unrs-resolver: true
