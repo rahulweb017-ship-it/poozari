@@ -100,6 +100,17 @@ export const ProductOrderStatus = {
 } as const;
 export type ProductOrderStatus = (typeof ProductOrderStatus)[keyof typeof ProductOrderStatus];
 
+/** Mirrors the Prisma enum of the same name. */
+export const ChadhavaStatus = {
+  PENDING_PAYMENT: 'PENDING_PAYMENT',
+  /** Paid; waiting for the offering to be made and filmed. */
+  CONFIRMED: 'CONFIRMED',
+  /** The video is uploaded. */
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED',
+} as const;
+export type ChadhavaStatus = (typeof ChadhavaStatus)[keyof typeof ChadhavaStatus];
+
 /** Caption languages for live darshan. */
 export const LiveCaptionLang = {
   SA: 'sa',

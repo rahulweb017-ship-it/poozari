@@ -1,3 +1,9 @@
+import type {
+  ChadhavaEvent,
+  ChadhavaItem,
+  ChadhavaOrder,
+  ChadhavaOrdersSummary,
+} from './chadhava';
 import type { BulkImportInput, BulkImportResult } from './csv';
 import type {
   BlogPost,
@@ -317,6 +323,9 @@ export class PoozariClient {
       revenueInr: number;
       pandits: number;
       customers: number;
+      chadhavaPaidOrders: number;
+      chadhavaAwaitingVideo: number;
+      chadhavaRevenueInr: number;
     }>('/admin/dashboard');
   }
   adminListBookings(status?: string) {
@@ -692,5 +701,72 @@ export class PoozariClient {
   }
   adminPushLiveCaption(id: string, translations: LiveCaption['translations']) {
     return this.post<LiveCaption>(`/admin/live/${id}/captions`, { translations });
+  }
+
+  /* Chadhava (public) */
+  listChadhavaEvents() {
+    return this.get<ChadhavaEvent[]>('/chadhava');
+  }
+  getChadhavaEvent(slug: string) {
+    return this.get<ChadhavaEvent>(`/chadhava/${slug}`);
+  }
+
+  /* Chadhava orders (customer) */
+  createChadhavaOrder(data: unknown) {
+    return this.post<ChadhavaOrder>('/chadhava/orders', data);
+  }
+  myChadhavaOrders() {
+    return this.get<ChadhavaOrder[]>('/chadhava/orders/me');
+  }
+  getChadhavaOrder(id: string) {
+    return this.get<ChadhavaOrder>(`/chadhava/orders/${id}`);
+  }
+  createChadhavaPaymentOrder(id: string) {
+    return this.post<{
+      orderId: string;
+      amountInr: number;
+      keyId: string;
+      devMode: boolean;
+    }>(`/chadhava/orders/${id}/payment-order`);
+  }
+  verifyChadhavaPayment(id: string, data: unknown) {
+    return this.post<ChadhavaOrder>(`/chadhava/orders/${id}/verify-payment`, data);
+  }
+
+  /* Admin chadhava */
+  /** Every event, including inactive ones and archived items. */
+  adminListChadhavaEvents() {
+    return this.get<ChadhavaEvent[]>('/admin/chadhava/events');
+  }
+  adminCreateChadhavaEvent(data: unknown) {
+    return this.post<ChadhavaEvent>('/admin/chadhava/events', data);
+  }
+  adminUpdateChadhavaEvent(id: string, data: unknown) {
+    return this.patch<ChadhavaEvent>(`/admin/chadhava/events/${id}`, data);
+  }
+  adminDeleteChadhavaEvent(id: string) {
+    return this.delete<{ ok: true }>(`/admin/chadhava/events/${id}`);
+  }
+  adminCreateChadhavaItem(eventId: string, data: unknown) {
+    return this.post<ChadhavaItem>(`/admin/chadhava/events/${eventId}/items`, data);
+  }
+  adminUpdateChadhavaItem(itemId: string, data: unknown) {
+    return this.patch<ChadhavaItem>(`/admin/chadhava/items/${itemId}`, data);
+  }
+  adminDeleteChadhavaItem(itemId: string) {
+    return this.delete<{ ok: true; archived: boolean }>(`/admin/chadhava/items/${itemId}`);
+  }
+  adminListChadhavaOrders(filters?: { status?: string; eventId?: string }) {
+    return this.get<{ orders: ChadhavaOrder[]; summary: ChadhavaOrdersSummary }>(
+      `/admin/chadhava/orders${toQuery(filters)}`,
+    );
+  }
+  adminChadhavaUploadVideo(orderId: string, data: { videoUrl: string; thumbnailUrl?: string }) {
+    return this.post<ChadhavaOrder>(`/admin/chadhava/orders/${orderId}/video`, data);
+  }
+  adminChadhavaUploadVideoFile(orderId: string, file: Blob, filename = 'chadhava.mp4') {
+    const form = new FormData();
+    form.append('file', file, filename);
+    return this.upload<ChadhavaOrder>(`/admin/chadhava/orders/${orderId}/video-file`, form);
   }
 }

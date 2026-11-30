@@ -484,6 +484,91 @@ async function main() {
     });
   }
 
+  // Chadhava: sample temple offerings for local development. Created once and
+  // never updated, so edits made in Admin -> Chadhava survive a re-seed.
+  const chadhavaEvents = [
+    {
+      slug: 'kashi-vishwanath-somvar-jal-abhishek',
+      title: 'Somvar Jal Abhishek at Kashi Vishwanath',
+      titleHi: 'काशी विश्वनाथ में सोमवार जलाभिषेक',
+      summary: 'Offer Gangajal, bel patra and panchamrit to Mahadev in your name every Monday.',
+      summaryHi: 'हर सोमवार आपके नाम से महादेव को गंगाजल, बेलपत्र और पंचामृत अर्पित करें।',
+      description:
+        'Monday is dear to Lord Shiva. The temple priest offers your chosen items at the jyotirlinga with a sankalp in your name and gotra, and the offering is filmed for you.',
+      descriptionHi:
+        'सोमवार भगवान शिव को प्रिय है। मंदिर के पुजारी आपके नाम और गोत्र से संकल्प लेकर ज्योतिर्लिंग पर आपकी चुनी सामग्री अर्पित करते हैं, और अर्पण का वीडियो आपको भेजा जाता है।',
+      temple: 'kashi-vishwanath-temple',
+      scheduleLabel: 'Every Monday',
+      scheduleLabelHi: 'हर सोमवार',
+      benefits: ['Blessings of Mahadev', 'Peace of mind', 'Relief from obstacles'],
+      sortOrder: 1,
+      items: [
+        { name: 'Bel Patra (108 leaves)', nameHi: 'बेलपत्र (108 पत्ते)', priceInr: 151, sortOrder: 1 },
+        { name: 'Gangajal Kalash', nameHi: 'गंगाजल कलश', priceInr: 251, sortOrder: 2 },
+        { name: 'Panchamrit Abhishek', nameHi: 'पंचामृत अभिषेक', priceInr: 351, sortOrder: 3 },
+        { name: 'Dhatura and Aak Flowers', nameHi: 'धतूरा और आक के फूल', priceInr: 101, sortOrder: 4 },
+        { name: 'Rudraksha Mala', nameHi: 'रुद्राक्ष माला', priceInr: 1100, maxQuantity: 1, sortOrder: 5 },
+      ],
+    },
+    {
+      slug: 'batuk-bhairav-ravivar-bhog',
+      title: 'Ravivar Bhog for Batuk Bhairav',
+      titleHi: 'बटुक भैरव को रविवार भोग',
+      summary: 'Mustard-oil diya, imarti and coconut offered to Batuk Bhairav for protection.',
+      summaryHi: 'रक्षा के लिए बटुक भैरव को सरसों तेल का दीया, इमरती और नारियल।',
+      description:
+        'Bhairav is the guardian of Kashi. Offerings made on Sunday are believed to remove fear and protect the household.',
+      descriptionHi:
+        'भैरव काशी के कोतवाल हैं। रविवार को किया गया अर्पण भय दूर करता है और परिवार की रक्षा करता है, ऐसी मान्यता है।',
+      temple: 'batuk-bhairav-mandir',
+      scheduleLabel: 'Every Sunday',
+      scheduleLabelHi: 'हर रविवार',
+      benefits: ['Protection from negativity', 'Courage', 'Household harmony'],
+      sortOrder: 2,
+      items: [
+        { name: 'Mustard Oil Diya', nameHi: 'सरसों तेल का दीया', priceInr: 101, sortOrder: 1 },
+        { name: 'Imarti Bhog', nameHi: 'इमरती भोग', priceInr: 251, sortOrder: 2 },
+        { name: 'Coconut', nameHi: 'नारियल', priceInr: 151, sortOrder: 3 },
+        { name: 'Black Cloth (Vastra)', nameHi: 'काला वस्त्र', priceInr: 501, maxQuantity: 2, sortOrder: 4 },
+      ],
+    },
+    {
+      slug: 'kamakhya-shukravar-chunri',
+      title: 'Shukravar Chunri Offering to Maa Kamakhya',
+      titleHi: 'माँ कामाख्या को शुक्रवार चुनरी अर्पण',
+      summary: 'Red chunri, shringar and lotus flowers offered to the Goddess on Friday.',
+      summaryHi: 'शुक्रवार को देवी को लाल चुनरी, श्रृंगार और कमल के फूल।',
+      description:
+        'Friday is sacred to the Goddess. Offer a chunri and shringar to Maa Kamakhya for blessings on your family and wishes.',
+      descriptionHi:
+        'शुक्रवार देवी को समर्पित है। अपने परिवार और मनोकामनाओं के लिए माँ कामाख्या को चुनरी और श्रृंगार अर्पित करें।',
+      temple: 'shri-kamakhya-temple',
+      scheduleLabel: 'Every Friday',
+      scheduleLabelHi: 'हर शुक्रवार',
+      benefits: ['Blessings of the Goddess', 'Marital harmony', 'Fulfilment of wishes'],
+      sortOrder: 3,
+      items: [
+        { name: 'Red Chunri', nameHi: 'लाल चुनरी', priceInr: 251, sortOrder: 1 },
+        { name: 'Solah Shringar', nameHi: 'सोलह श्रृंगार', priceInr: 501, sortOrder: 2 },
+        { name: 'Lotus Flowers', nameHi: 'कमल के फूल', priceInr: 201, sortOrder: 3 },
+        { name: 'Ghee Diya', nameHi: 'घी का दीया', priceInr: 101, sortOrder: 4 },
+      ],
+    },
+  ];
+  for (const { temple, items, ...event } of chadhavaEvents) {
+    const cover = templeData.find((t) => t.slug === temple)?.imageUrl;
+    await prisma.chadhavaEvent.upsert({
+      where: { slug: event.slug },
+      create: {
+        ...event,
+        images: cover ? [cover] : [],
+        templeId: temples[temple],
+        items: { create: items },
+      },
+      update: {},
+    });
+  }
+
   // Display currencies. Rates are indicative starting points that the Super
   // Admin maintains under Admin -> Currencies; money is always charged in INR.
   for (const currency of DEFAULT_CURRENCIES) {

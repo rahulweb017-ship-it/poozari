@@ -76,6 +76,14 @@ enum ProductOrderStatus {
   REFUNDED
 }
 
+/// A chadhava order: paid, then offered and filmed at the temple.
+enum ChadhavaStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
 enum Gender {
   UNSPECIFIED
   MALE
@@ -161,6 +169,7 @@ model User {
   liveAccesses  LiveAccess[]
   productOrders ProductOrder[]
   deviceTokens  DeviceToken[]
+  chadhavaOrders ChadhavaOrder[]
 }
 
 /// A phone that can receive push notifications for whoever last signed in on it.
@@ -300,7 +309,8 @@ model Temple {
   imageUrl    String?
   createdAt   DateTime @default(now())
 
-  pujas Puja[]
+  pujas          Puja[]
+  chadhavaEvents ChadhavaEvent[]
 }
 
 model Deity {
@@ -757,4 +767,119 @@ model LiveAccess {
 
   @@unique([liveSessionId, customerId])
   @@index([customerId])
+}
+
+/// A temple offering occasion customers can book items for, e.g. "Til-tel
+/// offering to Shani Dev, every Saturday". The priest offers the chosen items
+/// in the devotee's name and the admin uploads a video of it.
+model ChadhavaEvent {
+  id              String    @id @default(cuid())
+  slug            String    @unique
+  title           String
+  titleHi         String    @default("")
+  summary         String    @default("")
+  summaryHi       String    @default("")
+  description     String    @default("")
+  descriptionHi   String    @default("")
+  /// Gallery, cover first.
+  images          String[]  @default([])
+  /// Nullable + SetNull: removing a temple must not delete order history.
+  templeId        String?
+  temple          Temple?   @relation(fields: [templeId], references: [id], onDelete: SetNull)
+  /// Free text shown on cards, e.g. "Every Saturday" or "1 Dec, Kaal Bhairav Jayanti".
+  scheduleLabel   String    @default("")
+  scheduleLabelHi String    @default("")
+  /// Set for one-off occasions; recurring ones leave it empty.
+  eventDate       DateTime?
+  /// After this, new orders are refused.
+  bookingClosesAt DateTime?
+  benefits        String[]  @default([])
+  isActive        Boolean   @default(true)
+  sortOrder       Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  items  ChadhavaItem[]
+  orders ChadhavaOrder[]
+
+  @@index([isActive, sortOrder])
+}
+
+/// One thing that can be offered at an event (flowers, diya, bhog, chadar…).
+model ChadhavaItem {
+  id          String        @id @default(cuid())
+  eventId     String
+  event       ChadhavaEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name        String
+  nameHi      String        @default("")
+  description String        @default("")
+  imageUrl    String?
+  priceInr    Int
+  maxQuantity Int           @default(10)
+  /// Hidden from new orders but kept so past orders still resolve.
+  archived    Boolean       @default(false)
+  sortOrder   Int           @default(0)
+  createdAt   DateTime      @default(now())
+
+  orderItems ChadhavaOrderItem[]
+
+  @@index([eventId])
+}
+
+model ChadhavaOrder {
+  id         String         @id @default(cuid())
+  reference  String         @unique
+  customerId String
+  customer   User           @relation(fields: [customerId], references: [id])
+  eventId    String
+  event      ChadhavaEvent  @relation(fields: [eventId], references: [id])
+  status     ChadhavaStatus @default(PENDING_PAYMENT)
+
+  // Sankalp: recited by the priest when the offering is made.
+  devoteeName  String
+  gotra        String  @default("")
+  sankalp      String  @default("")
+  contactPhone String
+  contactEmail String?
+
+  /// Grand total, computed server-side from the item snapshot.
+  amountInr Int
+
+  paymentStatus     PaymentStatus @default(CREATED)
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+  razorpaySignature String?
+  paidAt            DateTime?
+
+  // Proof of the offering, uploaded by the admin.
+  videoUrl     String?
+  thumbnailUrl String?
+  completedAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items ChadhavaOrderItem[]
+
+  @@index([customerId])
+  @@index([eventId])
+  @@index([status])
+  @@index([razorpayOrderId])
+}
+
+/// Immutable copy of what was bought, so editing or deleting an item never
+/// rewrites an order.
+model ChadhavaOrderItem {
+  id       String        @id @default(cuid())
+  orderId  String
+  order    ChadhavaOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  /// Nullable + SetNull: deleting an item must not delete order history.
+  itemId   String?
+  item     ChadhavaItem? @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  name     String
+  nameHi   String        @default("")
+  priceInr Int
+  quantity Int
+
+  @@index([orderId])
 }
