@@ -1,5 +1,10 @@
 import type {
+  AstroLang,
   BlogPost,
+  Festival,
+  PanchangDay,
+  PanchangMonth,
+  RashifalDay,
   City,
   HomeSlide,
   LiveSession,
@@ -48,6 +53,30 @@ export function getDeities(): Promise<NamedEntity[]> {
 
 export function getFestivals(): Promise<NamedEntity[]> {
   return get<NamedEntity[]>('/festivals');
+}
+
+/* Astrology. Answers for a given day never change, so they cache for an hour. */
+
+function query(params: Record<string, string | number | undefined>) {
+  const entries = Object.entries(params).filter(([, v]) => v !== undefined && v !== '') as [string, string | number][];
+  return entries.length ? `?${new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString()}` : '';
+}
+
+export function getPanchang(params: { date?: string; place?: string; lat?: number; lng?: number; tz?: string; lang: AstroLang }): Promise<PanchangDay> {
+  return get<PanchangDay>(`/astrology/panchang${query(params)}`, 3600);
+}
+
+export function getPanchangMonth(params: { year: number; month: number; place?: string; lat?: number; lng?: number; tz?: string; lang: AstroLang }): Promise<PanchangMonth> {
+  return get<PanchangMonth>(`/astrology/panchang/month${query(params)}`, 3600);
+}
+
+export function getRashifal(params: { date?: string; lang: AstroLang }): Promise<RashifalDay> {
+  return get<RashifalDay>(`/astrology/rashifal${query(params)}`, 900);
+}
+
+/** Dated festivals overlapping [from, to], in calendar order. */
+export function getFestivalCalendar(from: string, to: string): Promise<Festival[]> {
+  return get<Festival[]>(`/festivals${query({ from, to })}`, 300);
 }
 
 export function getBenefits(): Promise<NamedEntity[]> {

@@ -95,6 +95,16 @@ export default async function LocaleLayout({
   const clientMessages = Object.fromEntries(
     clientNamespaces.filter((key) => key in messages).map((key) => [key, messages[key]]),
   );
+  // Only the astrology sections that client components read; the hub, month,
+  // rashifal and festival copy is rendered on the server.
+  const astrology = messages.astrology as Record<string, unknown> | undefined;
+  if (astrology) {
+    clientMessages.astrology = Object.fromEntries(
+      ['nav', 'common', 'birth', 'place', 'panchang', 'kundli', 'matching', 'profiles']
+        .filter((key) => key in astrology)
+        .map((key) => [key, astrology[key]]),
+    );
+  }
 
   return (
     <html

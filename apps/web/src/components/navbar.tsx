@@ -14,6 +14,7 @@ const PRIMARY = [
   { href: '/live-darshan', key: 'liveDarshan' },
   { href: '/products', key: 'products' },
   { href: '/temples', key: 'temples' },
+  { href: '/astrology', key: 'astrology' },
 ] as const;
 
 /** Everything else, behind "More" on desktop and listed in full on mobile. */
