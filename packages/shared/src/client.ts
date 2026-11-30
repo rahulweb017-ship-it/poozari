@@ -1,3 +1,16 @@
+import type {
+  AstroLang,
+  BirthInput,
+  Festival,
+  KundliChart,
+  Kundli,
+  KundliMatch,
+  KundliProfile,
+  PanchangDay,
+  PanchangMonth,
+  RashifalDay,
+} from './astrology-types';
+import type { KundliChartRequest, KundliProfileInput, UpdateKundliProfileInput } from './astrology-validation';
 import type { BulkImportInput, BulkImportResult } from './csv';
 import type {
   BlogPost,
@@ -208,8 +221,9 @@ export class PoozariClient {
   listDeities() {
     return this.get<NamedEntity[]>('/deities');
   }
-  listFestivals() {
-    return this.get<NamedEntity[]>('/festivals');
+  /** Every festival, or only those dated within [from, to] (YYYY-MM-DD) when given. */
+  listFestivals(params?: { from?: string; to?: string }) {
+    return this.get<Festival[]>(`/festivals${toQuery(params)}`);
   }
   listBenefits() {
     return this.get<NamedEntity[]>('/benefits');
@@ -693,4 +707,48 @@ export class PoozariClient {
   adminPushLiveCaption(id: string, translations: LiveCaption['translations']) {
     return this.post<LiveCaption>(`/admin/live/${id}/captions`, { translations });
   }
+
+  /* Astrology */
+  /** Pass a place slug, or lat/lng/tz for coordinates entered by hand. */
+  panchang(params: { date?: string; place?: string; lat?: number; lng?: number; tz?: string; lang?: AstroLang }) {
+    return this.get<PanchangDay>(`/astrology/panchang${toQuery(stringify(params))}`);
+  }
+  panchangMonth(params: { year: number; month: number; place?: string; lat?: number; lng?: number; tz?: string; lang?: AstroLang }) {
+    return this.get<PanchangMonth>(`/astrology/panchang/month${toQuery(stringify(params))}`);
+  }
+  /** POST so birth details stay out of URLs and access logs. */
+  kundli(birth: BirthInput, lang: AstroLang = 'en') {
+    return this.post<Kundli>('/astrology/kundli', { birth, lang });
+  }
+  kundliChart(input: Partial<KundliChartRequest> & { birth: BirthInput }) {
+    return this.post<KundliChart>('/astrology/kundli/chart', input);
+  }
+  kundliMatch(girl: BirthInput, boy: BirthInput, lang: AstroLang = 'en') {
+    return this.post<KundliMatch>('/astrology/match', { girl, boy, lang });
+  }
+  rashifal(params?: { date?: string; lang?: AstroLang }) {
+    return this.get<RashifalDay>(`/astrology/rashifal${toQuery(params)}`);
+  }
+  rashifalSign(sign: string, params?: { date?: string; lang?: AstroLang }) {
+    return this.get<RashifalDay>(`/astrology/rashifal/${encodeURIComponent(sign)}${toQuery(params)}`);
+  }
+  myKundliProfiles() {
+    return this.get<KundliProfile[]>('/astrology/profiles');
+  }
+  createKundliProfile(data: KundliProfileInput) {
+    return this.post<KundliProfile>('/astrology/profiles', data);
+  }
+  updateKundliProfile(id: string, data: UpdateKundliProfileInput) {
+    return this.patch<KundliProfile>(`/astrology/profiles/${id}`, data);
+  }
+  deleteKundliProfile(id: string) {
+    return this.delete<{ ok: true }>(`/astrology/profiles/${id}`);
+  }
+}
+
+/** Query values as strings, dropping the ones not set. */
+function stringify(params: Record<string, string | number | undefined>) {
+  const out: Record<string, string | undefined> = {};
+  for (const [k, v] of Object.entries(params)) out[k] = v === undefined ? undefined : String(v);
+  return out;
 }
