@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { AddonsModule } from './addons/addons.module';
 import { AdminModule } from './admin/admin.module';
+import { AstrologyModule } from './astrology/astrology.module';
 import { AuthModule } from './auth/auth.module';
 import { BookingsModule } from './bookings/bookings.module';
 import { CatalogModule } from './catalog/catalog.module';
@@ -42,6 +43,7 @@ import { StorageModule } from './storage/storage.module';
     EarningsModule,
     PanditPortalModule,
     LiveModule,
+    AstrologyModule,
   ],
   providers: [
     // JWT auth runs globally; routes opt out with @Public().

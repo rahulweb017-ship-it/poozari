@@ -70,5 +70,6 @@ export async function removeCustomers(ids: string[]) {
   await prisma.booking.deleteMany({ where: { customerId: { in: ids } } });
   await prisma.productOrder.deleteMany({ where: { customerId: { in: ids } } });
   await prisma.liveAccess.deleteMany({ where: { customerId: { in: ids } } });
+  await prisma.kundliProfile.deleteMany({ where: { userId: { in: ids } } });
   await prisma.user.deleteMany({ where: { id: { in: ids } } });
 }

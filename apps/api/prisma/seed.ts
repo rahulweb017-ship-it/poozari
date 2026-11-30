@@ -105,15 +105,17 @@ async function main() {
   }
 
   const festivalData = [
-    { name: 'Navratri', slug: 'navratri', imageUrl: 'https://img.pujariji.com/pujas/a9aa7677-eec5-4ef3-a96b-b140279f763f.jpg?w=480&format=webp' },
-    { name: 'Mahashivratri', slug: 'mahashivratri', imageUrl: 'https://img.pujariji.com/pujas/deb6c95a-0fc6-48d5-9bbb-6a812444f27a.jpg?w=480&format=webp' },
-    { name: 'Diwali', slug: 'diwali', imageUrl: 'https://img.pujariji.com/pujas/9f154383-e4aa-4ee6-863c-84ed8a07f21c.jpg?w=480&format=webp' },
+    { name: 'Navratri', nameHi: 'नवरात्रि', slug: 'navratri', imageUrl: 'https://img.pujariji.com/pujas/a9aa7677-eec5-4ef3-a96b-b140279f763f.jpg?w=480&format=webp' },
+    { name: 'Mahashivratri', nameHi: 'महाशिवरात्रि', slug: 'mahashivratri', imageUrl: 'https://img.pujariji.com/pujas/deb6c95a-0fc6-48d5-9bbb-6a812444f27a.jpg?w=480&format=webp' },
+    { name: 'Diwali', nameHi: 'दीवाली', slug: 'diwali', imageUrl: 'https://img.pujariji.com/pujas/9f154383-e4aa-4ee6-863c-84ed8a07f21c.jpg?w=480&format=webp' },
   ];
+  // No dates: they move every year and are entered by the admin, who should
+  // check them against a published panchang.
   const festivals: Record<string, string> = {};
   for (const f of festivalData) {
     const festival = await prisma.festival.upsert({
       where: { slug: f.slug },
-      update: { imageUrl: f.imageUrl },
+      update: { imageUrl: f.imageUrl, nameHi: f.nameHi },
       create: f,
     });
     festivals[f.slug] = festival.id;

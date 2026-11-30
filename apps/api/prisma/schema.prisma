@@ -161,6 +161,7 @@ model User {
   liveAccesses  LiveAccess[]
   productOrders ProductOrder[]
   deviceTokens  DeviceToken[]
+  kundliProfiles KundliProfile[]
 }
 
 /// A phone that can receive push notifications for whoever last signed in on it.
@@ -312,13 +313,31 @@ model Deity {
   pujas       Puja[]  @relation("PujaDeities")
 }
 
+enum FestivalKind {
+  FESTIVAL
+  VRAT
+  EKADASHI
+  PURNIMA
+  AMAVASYA
+  SANKRANTI
+}
+
 model Festival {
-  id          String  @id @default(cuid())
-  name        String
-  slug        String  @unique
-  description String  @default("")
-  imageUrl    String?
-  pujas       Puja[]  @relation("PujaFestivals")
+  id            String       @id @default(cuid())
+  name          String
+  nameHi        String       @default("")
+  slug          String       @unique
+  description   String       @default("")
+  descriptionHi String       @default("")
+  imageUrl      String?
+  /// The day it falls on this year, set by the admin. Null keeps it off the calendar.
+  date          DateTime?    @db.Date
+  /// Last day, for festivals that span several days (Navratri).
+  dateEnd       DateTime?    @db.Date
+  kind          FestivalKind @default(FESTIVAL)
+  pujas         Puja[]       @relation("PujaFestivals")
+
+  @@index([date])
 }
 
 model Benefit {
@@ -757,4 +776,42 @@ model LiveAccess {
 
   @@unique([liveSessionId, customerId])
   @@index([customerId])
+}
+
+/// Responses from the astrology provider, kept so the same question is only
+/// paid for once. `key` is a sha256 of the normalised input and language.
+model AstrologyCache {
+  id        String    @id @default(cuid())
+  kind      String
+  key       String
+  payload   Json
+  fetchedAt DateTime  @default(now())
+  /// Null means it never goes stale (a panchang for a given day and place).
+  expiresAt DateTime?
+
+  @@unique([kind, key])
+}
+
+/// A birth profile a customer saved so they can reopen a kundli or use it
+/// in matching. Personal data: owner-only, removed with the account.
+model KundliProfile {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String
+  name      String
+  gender    Gender   @default(UNSPECIFIED)
+  /// Local birth date and time at the birth place, "YYYY-MM-DD" and "HH:mm".
+  birthDate String
+  birthTime String
+  placeName String
+  lat       Float
+  lng       Float
+  tz        String
+  isSelf    Boolean  @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
 }

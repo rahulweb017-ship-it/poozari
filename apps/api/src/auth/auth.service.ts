@@ -483,6 +483,8 @@ export class AuthService {
       const contact = [user.email, user.phone].filter((v): v is string => Boolean(v));
       await tx.otpCode.deleteMany({ where: { identifier: { in: contact } } });
       await tx.deviceToken.deleteMany({ where: { userId } });
+      // Saved birth details are personal data with no record-keeping reason to stay.
+      await tx.kundliProfile.deleteMany({ where: { userId } });
       await tx.inquiry.deleteMany({
         where: {
           OR: [
