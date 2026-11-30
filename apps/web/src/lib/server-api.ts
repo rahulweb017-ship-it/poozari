@@ -1,5 +1,6 @@
 import type {
   BlogPost,
+  ChadhavaEvent,
   City,
   HomeSlide,
   LiveSession,
@@ -70,6 +71,15 @@ export function getProducts(params?: Record<string, string | undefined>): Promis
 
 export function getProduct(slug: string): Promise<Product> {
   return get<Product>(`/products/${slug}`, 0);
+}
+
+/** Admin edits to chadhava events should show at once, like products. */
+export function getChadhavaEvents(): Promise<ChadhavaEvent[]> {
+  return get<ChadhavaEvent[]>('/chadhava', 0);
+}
+
+export function getChadhavaEvent(slug: string): Promise<ChadhavaEvent> {
+  return get<ChadhavaEvent>(`/chadhava/${encodeURIComponent(slug)}`, 0);
 }
 
 /** Public live-darshan sessions. Use revalidate 0-ish so "live now" stays fresh. */

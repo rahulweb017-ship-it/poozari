@@ -15,6 +15,8 @@ const NAV = [
   { href: '/admin/pandits', label: 'Pandits', icon: '👨‍🏫' },
   { href: '/admin/pujas', label: 'Pujas', icon: '🪔' },
   { href: '/admin/addons', label: 'Add-ons', icon: '🌼' },
+  { href: '/admin/chadhava', label: 'Chadhava', icon: '🌺' },
+  { href: '/admin/chadhava-orders', label: 'Chadhava Orders', icon: '🧾' },
   { href: '/admin/products', label: 'Products', icon: '📦' },
   { href: '/admin/catalog', label: 'Catalog', icon: '🗂️' },
   { href: '/admin/import', label: 'Bulk Import', icon: '📥' },

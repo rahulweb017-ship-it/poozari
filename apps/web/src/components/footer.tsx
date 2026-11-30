@@ -7,6 +7,7 @@ const EXPLORE = [
   { href: '/puja?locationType=HOME', key: 'pujasAtHome' },
   { href: '/digital-puja', key: 'digitalPuja' },
   { href: '/teerth-puja', key: 'teerthPuja' },
+  { href: '/chadhava', key: 'chadhava' },
   { href: '/temples', key: 'famousTemples' },
   { href: '/products', key: 'pujaProducts' },
   { href: '/live-darshan', key: 'livePuja' },

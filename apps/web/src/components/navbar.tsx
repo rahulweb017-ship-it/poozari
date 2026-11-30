@@ -11,6 +11,7 @@ const PRIMARY = [
   { href: '/puja?locationType=HOME', key: 'pujas' },
   { href: '/digital-puja', key: 'digitalPuja' },
   { href: '/teerth-puja', key: 'teerthPuja' },
+  { href: '/chadhava', key: 'chadhava' },
   { href: '/live-darshan', key: 'liveDarshan' },
   { href: '/products', key: 'products' },
   { href: '/temples', key: 'temples' },

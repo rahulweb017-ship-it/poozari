@@ -13,6 +13,9 @@ const STAT_ICONS: Record<string, string> = {
   'Revenue': '💰',
   'Pandits': '👨‍🏫',
   'Customers': '👥',
+  'Chadhava orders': '🌺',
+  'Chadhava awaiting video': '🎥',
+  'Chadhava revenue': '🪙',
 };
 
 export default function AdminDashboardPage() {
@@ -31,6 +34,9 @@ export default function AdminDashboardPage() {
         ['Revenue', formatInr(stats.revenueInr)],
         ['Pandits', String(stats.pandits)],
         ['Customers', String(stats.customers)],
+        ['Chadhava orders', String(stats.chadhavaPaidOrders)],
+        ['Chadhava awaiting video', String(stats.chadhavaAwaitingVideo)],
+        ['Chadhava revenue', formatInr(stats.chadhavaRevenueInr)],
       ]
     : [];
 
