@@ -14,6 +14,14 @@ const EXPLORE = [
   { href: '/deity', key: 'byDeity' },
 ] as const;
 
+const ASTROLOGY = [
+  { href: '/panchang', key: 'panchang' },
+  { href: '/kundli', key: 'kundli' },
+  { href: '/kundli-matching', key: 'matching' },
+  { href: '/rashifal', key: 'rashifal' },
+  { href: '/festivals', key: 'festivals' },
+] as const;
+
 const COMPANY = [
   { href: '/about', key: 'about' },
   { href: '/how-it-works', key: 'howItWorks' },
@@ -89,6 +97,20 @@ export async function Footer() {
           <h4 className={headingClass}>{t('explore')}</h4>
           <ul className="mt-5 space-y-3">
             {EXPLORE.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className={linkClass}>
+                  {t(l.key)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <h4 className={`${headingClass} mt-8`}>
+            <Link href="/astrology" className="hover:text-saffron-400">
+              {t('astrology')}
+            </Link>
+          </h4>
+          <ul className="mt-5 space-y-3">
+            {ASTROLOGY.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className={linkClass}>
                   {t(l.key)}

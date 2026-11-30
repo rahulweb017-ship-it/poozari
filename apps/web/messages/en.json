@@ -27,7 +27,8 @@
     "deity": "By deity",
     "primaryAria": "Primary",
     "panditLogin": "Pandit login",
-    "chadhava": "Chadhava"
+    "chadhava": "Chadhava",
+    "astrology": "Astrology"
   },
   "footer": {
     "tagline": "Authentic Vedic rituals, performed by verified pandits and delivered to you as a recorded pooja video with prasad.",
@@ -52,7 +53,13 @@
     "enquiry": "Puja enquiry",
     "panditLogin": "Pandit login",
     "userLogin": "User login",
-    "chadhava": "Chadhava offerings"
+    "chadhava": "Chadhava offerings",
+    "astrology": "Astrology",
+    "panchang": "Today's panchang",
+    "kundli": "Free kundli",
+    "matching": "Kundli matching",
+    "rashifal": "Daily rashifal",
+    "festivals": "Festival calendar"
   },
   "common": {
     "from": "From",
@@ -889,7 +896,8 @@
       "bookings": "My Bookings",
       "orders": "Product Orders",
       "profile": "Profile & Security",
-      "chadhava": "Chadhava"
+      "chadhava": "Chadhava",
+      "kundlis": "Kundlis"
     },
     "status": {
       "PENDING_PAYMENT": "Awaiting payment",
@@ -1128,6 +1136,316 @@
       "CONFIRMED": "Confirmed",
       "COMPLETED": "Video ready",
       "CANCELLED": "Cancelled"
+    }
+  },
+  "astrology": {
+    "nav": {
+      "aria": "Astrology tools",
+      "hub": "Overview",
+      "panchang": "Panchang",
+      "kundli": "Kundli",
+      "matching": "Kundli matching",
+      "rashifal": "Rashifal",
+      "festivals": "Festivals"
+    },
+    "common": {
+      "sampleTitle": "Sample data",
+      "sampleBody": "Astrology results are not connected yet, so this page shows example values. Don't rely on them for any ritual or decision.",
+      "place": "Place",
+      "date": "Date",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "previous": "Previous day",
+      "next": "Next day",
+      "loading": "Working it out…",
+      "error": "Something went wrong. Please try again.",
+      "timesIn": "Times are local to {place} ({tz}).",
+      "till": "till {time}",
+      "notAvailable": "—"
+    },
+    "hub": {
+      "metaTitle": "Free Vedic astrology: Panchang, Kundli, Matching & Rashifal",
+      "pill": "Jyotish",
+      "titleLead": "Vedic",
+      "titleAccent": "astrology tools",
+      "lead": "Today's panchang, your birth chart, kundli matching and daily rashifal. Free, in English and Hindi.",
+      "tools": {
+        "panchang": {
+          "title": "Daily Panchang",
+          "body": "Tithi, nakshatra, yoga, sunrise and Rahu Kaal for any city."
+        },
+        "kundli": {
+          "title": "Free Kundli",
+          "body": "Your birth chart, planets, Vimshottari dasha and doshas."
+        },
+        "matching": {
+          "title": "Kundli Matching",
+          "body": "Ashtakoot gun milan out of 36, with Manglik check."
+        },
+        "rashifal": {
+          "title": "Daily Rashifal",
+          "body": "Today's horoscope for all twelve moon signs."
+        },
+        "festivals": {
+          "title": "Festival Calendar",
+          "body": "Upcoming festivals and vrats, and a monthly panchang."
+        }
+      },
+      "open": "Open",
+      "todayIn": "Today in {place}",
+      "fullPanchang": "Full panchang",
+      "todayRashifal": "Today's rashifal",
+      "upcoming": "Upcoming festivals",
+      "allFestivals": "All festivals",
+      "noFestivals": "No festivals are on the calendar yet."
+    },
+    "panchang": {
+      "metaTitle": "Panchang for {place}, {date}",
+      "metaDescription": "Tithi, nakshatra, yoga, karana, sunrise, sunset, Rahu Kaal and Abhijit Muhurat for {place} on {date}.",
+      "pill": "Daily Panchang",
+      "title": "Panchang, {place}",
+      "sections": {
+        "core": "Panchang",
+        "sunMoon": "Sun and moon",
+        "auspicious": "Auspicious time",
+        "inauspicious": "Inauspicious time",
+        "calendar": "Calendar",
+        "signs": "Signs and season"
+      },
+      "fields": {
+        "vaara": "Day",
+        "tithi": "Tithi",
+        "nakshatra": "Nakshatra",
+        "yoga": "Yoga",
+        "karana": "Karana",
+        "sunrise": "Sunrise",
+        "sunset": "Sunset",
+        "moonrise": "Moonrise",
+        "moonset": "Moonset",
+        "abhijit": "Abhijit Muhurat",
+        "rahu": "Rahu Kaal",
+        "gulika": "Gulika Kaal",
+        "yamaganda": "Yamaganda",
+        "monthAmanta": "Month (amanta)",
+        "monthPurnimanta": "Month (purnimanta)",
+        "vikramSamvat": "Vikram Samvat",
+        "shakaSamvat": "Shaka Samvat",
+        "sunSign": "Sun sign",
+        "moonSign": "Moon sign",
+        "ritu": "Ritu (season)",
+        "ayana": "Ayana",
+        "dishaShool": "Disha shool"
+      },
+      "otherWindows": "Other windows",
+      "viewMonth": "Monthly panchang",
+      "pickDate": "Pick a date",
+      "explainerTitle": "What is a panchang?",
+      "explainer1": "A panchang is the Hindu almanac. Its five limbs (tithi, vaar, nakshatra, yoga and karana) describe the day from the positions of the sun and moon, and they are read at sunrise.",
+      "explainer2": "Families use it to choose a muhurat for pujas, griha pravesh, weddings and journeys, and to know the days of vrats such as Ekadashi, Purnima and Amavasya.",
+      "explainer3": "Sunrise and the kaal windows depend on where you are, so choose your own city above.",
+      "ctaTitle": "Plan a puja on an auspicious day",
+      "ctaBody": "Our verified pandits perform the puja at the right muhurat, at your home or at a temple, and share the video.",
+      "ctaButton": "Browse pujas"
+    },
+    "month": {
+      "metaTitle": "Panchang calendar, {month} {year}, {place}",
+      "pill": "Monthly Panchang",
+      "title": "{month} {year}",
+      "lead": "The tithi and nakshatra at sunrise each day in {place}, with festivals and vrats.",
+      "previous": "Previous month",
+      "next": "Next month",
+      "sunrise": "Sunrise {time}",
+      "observances": {
+        "EKADASHI": "Ekadashi",
+        "PURNIMA": "Purnima",
+        "AMAVASYA": "Amavasya"
+      },
+      "openDay": "Open the full panchang for {date}"
+    },
+    "place": {
+      "label": "Place",
+      "search": "Search a city",
+      "noMatch": "No city found. Enter coordinates instead.",
+      "manual": "Enter coordinates",
+      "hideManual": "Choose a city instead",
+      "lat": "Latitude",
+      "lng": "Longitude",
+      "tz": "Time zone",
+      "tzHint": "IANA name, e.g. Asia/Kolkata",
+      "use": "Use these coordinates",
+      "manualName": "{lat}, {lng}"
+    },
+    "birth": {
+      "name": "Name",
+      "gender": "Gender",
+      "genders": {
+        "MALE": "Male",
+        "FEMALE": "Female",
+        "OTHER": "Other",
+        "UNSPECIFIED": "Prefer not to say"
+      },
+      "date": "Date of birth",
+      "time": "Time of birth",
+      "timeHint": "As accurate as you can; the ascendant changes every two hours.",
+      "place": "Place of birth",
+      "fromProfile": "Use a saved profile",
+      "chooseProfile": "Choose…",
+      "placeRequired": "Choose a birth place."
+    },
+    "kundli": {
+      "metaTitle": "Free Kundli: birth chart, dasha and doshas",
+      "metaDescription": "Make your Vedic birth chart free: lagna and navamsa charts, planet positions, Vimshottari dasha, Mangal dosha, Kaal Sarp and Sade Sati.",
+      "pill": "Janam Kundli",
+      "title": "Free Kundli",
+      "lead": "Enter the birth details to see the chart, planets, dasha periods and doshas.",
+      "privacy": "Birth details are used only to compute the chart. They are saved only if you save a profile.",
+      "submit": "Make kundli",
+      "overview": "Overview",
+      "ascendant": "Ascendant (lagna)",
+      "moonSign": "Moon sign (rashi)",
+      "sunSign": "Sun sign",
+      "zodiac": "Western sun sign",
+      "nakshatra": "Nakshatra",
+      "pada": "Pada {pada}",
+      "lord": "Lord: {lord}",
+      "charts": "Charts",
+      "chartTypes": {
+        "lagna": "Lagna",
+        "navamsa": "Navamsa",
+        "moon": "Chandra"
+      },
+      "styles": {
+        "north": "North Indian",
+        "south": "South Indian"
+      },
+      "chartAlt": "{type} chart, {style} style",
+      "chartLoading": "Drawing the chart…",
+      "planets": "Planet positions",
+      "planet": "Planet",
+      "sign": "Sign",
+      "degree": "Degree",
+      "house": "House",
+      "retro": "R",
+      "retroTitle": "Retrograde",
+      "dasha": "Vimshottari dasha",
+      "dashaBalance": "Dasha balance at birth: {planet}, {duration}",
+      "current": "Now",
+      "showAntardasha": "Antardasha",
+      "doshas": "Doshas",
+      "mangal": "Mangal dosha",
+      "kaalSarp": "Kaal Sarp dosha",
+      "sadeSati": "Sade Sati",
+      "present": "Present",
+      "absent": "Not present",
+      "remedies": "Remedies",
+      "exceptions": "Exceptions",
+      "remedyCta": "Book a remedy puja",
+      "yogas": "Yogas",
+      "nakshatraProfile": "About your nakshatra",
+      "profile": {
+        "deity": "Deity",
+        "ganam": "Gana",
+        "symbol": "Symbol",
+        "animalSign": "Yoni",
+        "nadi": "Nadi",
+        "color": "Colour",
+        "bestDirection": "Direction",
+        "syllables": "Name syllables",
+        "birthStone": "Birth stone",
+        "planet": "Ruling planet"
+      },
+      "save": "Save to my account",
+      "saved": "Saved to your profiles",
+      "loginToSave": "Log in to save",
+      "saveLabel": "Profile name",
+      "saveLabelDefault": "My kundli",
+      "isSelf": "This is me",
+      "saveButton": "Save profile"
+    },
+    "matching": {
+      "metaTitle": "Kundli matching: free gun milan out of 36",
+      "metaDescription": "Match two horoscopes by Ashtakoot gun milan, with the score for each of the eight kootas and a Manglik dosha check.",
+      "pill": "Gun Milan",
+      "title": "Kundli matching",
+      "lead": "Enter both birth details to see the Ashtakoot score out of 36 and the Manglik check.",
+      "girl": "Bride's details",
+      "boy": "Groom's details",
+      "submit": "Match kundlis",
+      "score": "{total} of {max} gunas",
+      "verdicts": {
+        "excellent": "Excellent match",
+        "good": "Good match",
+        "average": "Average match",
+        "bad": "Weak match"
+      },
+      "kootas": "Koota breakdown",
+      "koota": "Koota",
+      "points": "Points",
+      "manglik": "Manglik check",
+      "nakshatra": "Nakshatra",
+      "rasi": "Rashi",
+      "ctaTitle": "Planning the wedding?",
+      "ctaBody": "Book a Vivah puja or a Mangal dosha shanti with a verified pandit.",
+      "ctaButton": "See pujas"
+    },
+    "rashifal": {
+      "metaTitle": "Daily rashifal for {date}",
+      "metaTitleSign": "{sign} rashifal for {date}",
+      "metaDescription": "Today's horoscope for all twelve moon signs: general, career, love and health.",
+      "pill": "Daily Rashifal",
+      "title": "Today's rashifal",
+      "titleSign": "{sign} rashifal",
+      "lead": "The day ahead for each moon sign. Don't know yours? Make your kundli to find your rashi.",
+      "readMore": "Read",
+      "types": {
+        "general": "Today",
+        "career": "Career",
+        "love": "Love",
+        "health": "Health",
+        "personal": "Personal",
+        "travel": "Travel",
+        "luck": "Luck",
+        "emotions": "Emotions"
+      },
+      "englishOnly": "Horoscopes are only available in English.",
+      "otherSigns": "Other signs",
+      "findSign": "Find my rashi",
+      "notReady": "Today's rashifal isn't ready yet. Please check back shortly."
+    },
+    "festivals": {
+      "metaTitle": "Hindu festival and vrat calendar",
+      "metaDescription": "Upcoming Hindu festivals and vrats, with the pujas to book for each.",
+      "pill": "Calendar",
+      "title": "Festivals and vrats",
+      "lead": "Upcoming festivals and vrat days, and pujas to book for them.",
+      "empty": "No upcoming festivals are on the calendar yet. Check the monthly panchang for Ekadashi, Purnima and Amavasya.",
+      "kinds": {
+        "ALL": "All",
+        "FESTIVAL": "Festival",
+        "VRAT": "Vrat",
+        "EKADASHI": "Ekadashi",
+        "PURNIMA": "Purnima",
+        "AMAVASYA": "Amavasya",
+        "SANKRANTI": "Sankranti"
+      },
+      "bookPuja": "Book {puja}",
+      "monthly": "Monthly panchang"
+    },
+    "profiles": {
+      "metaTitle": "My kundlis",
+      "title": "Saved kundlis",
+      "lead": "Birth profiles you saved for kundli and matching. Only you can see them.",
+      "empty": "No saved profiles yet.",
+      "makeOne": "Make a kundli",
+      "add": "Add a profile",
+      "edit": "Edit",
+      "delete": "Delete",
+      "confirmDelete": "Delete the profile \"{label}\"?",
+      "me": "Me",
+      "openKundli": "Open kundli",
+      "limit": "You can save up to {max} profiles.",
+      "save": "Save",
+      "cancel": "Cancel"
     }
   }
 }

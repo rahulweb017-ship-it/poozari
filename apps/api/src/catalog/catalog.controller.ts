@@ -1,4 +1,6 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
+import { festivalQuerySchema, type FestivalQuery } from '@poozari/shared';
+import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { Public } from '../common/decorators';
 import { CatalogService, ProductFilter, PujaFilter } from './catalog.service';
 
@@ -33,9 +35,10 @@ export class CatalogController {
     return this.catalog.listDeities();
   }
 
+  /** All festivals, or with from/to (YYYY-MM-DD) only those dated in that range. */
   @Get('festivals')
-  listFestivals() {
-    return this.catalog.listFestivals();
+  listFestivals(@Query(new ZodValidationPipe(festivalQuerySchema)) query: FestivalQuery) {
+    return this.catalog.listFestivals(query);
   }
 
   @Get('benefits')

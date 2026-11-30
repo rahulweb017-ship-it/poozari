@@ -7,6 +7,7 @@ const ITEMS = [
   { href: '/account/bookings', key: 'bookings' },
   { href: '/account/chadhava', key: 'chadhava' },
   { href: '/account/orders', key: 'orders' },
+  { href: '/account/kundlis', key: 'kundlis' },
   { href: '/account/profile', key: 'profile' },
 ] as const;
 

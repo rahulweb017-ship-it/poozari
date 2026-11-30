@@ -163,13 +163,14 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  panditProfile PanditProfile?
-  bookings      Booking[]      @relation("CustomerBookings")
-  reviews       Review[]
-  liveAccesses  LiveAccess[]
-  productOrders ProductOrder[]
-  deviceTokens  DeviceToken[]
+  panditProfile  PanditProfile?
+  bookings       Booking[]       @relation("CustomerBookings")
+  reviews        Review[]
+  liveAccesses   LiveAccess[]
+  productOrders  ProductOrder[]
+  deviceTokens   DeviceToken[]
   chadhavaOrders ChadhavaOrder[]
+  kundliProfiles KundliProfile[]
 }
 
 /// A phone that can receive push notifications for whoever last signed in on it.
@@ -190,7 +191,7 @@ model DeviceToken {
 }
 
 model OtpCode {
-  id String @id @default(cuid())
+  id         String     @id @default(cuid())
   /// Who the code was sent to: a 10-digit mobile number, or a lowercased email
   /// address. Deliberately not a relation — codes exist before the account does.
   identifier String
@@ -199,34 +200,34 @@ model OtpCode {
   expiresAt  DateTime
   consumedAt DateTime?
   /// Wrong guesses so far. A 6-digit code is brute-forceable without a cap.
-  attempts  Int      @default(0)
-  createdAt DateTime @default(now())
+  attempts   Int        @default(0)
+  createdAt  DateTime   @default(now())
 
   @@index([identifier, channel])
   @@index([identifier, channel, createdAt])
 }
 
 model PanditProfile {
-  id              String   @id @default(cuid())
-  userId          String   @unique
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  displayName     String
-  bio             String   @default("")
-  phone           String
-  experienceYears Int      @default(0)
-  specializations String[] @default([])
-  serviceCityIds  String[] @default([])
-  servicePincodes String[] @default([])
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  displayName       String
+  bio               String   @default("")
+  phone             String
+  experienceYears   Int      @default(0)
+  specializations   String[] @default([])
+  serviceCityIds    String[] @default([])
+  servicePincodes   String[] @default([])
   // Super Admin controlled. Inactive pandits cannot log in or use portal APIs.
-  isActive        Boolean  @default(true)
+  isActive          Boolean  @default(true)
   // Pandit controlled. Available pandits may receive new assignments.
-  isAvailable     Boolean  @default(true)
-  rating          Float    @default(0)
+  isAvailable       Boolean  @default(true)
+  rating            Float    @default(0)
   /// Pandit's share of a booking in percent. Null means the platform default
   /// (PlatformSetting `pandit_commission_percent`).
   commissionPercent Int?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
   assignments  Assignment[]
   liveSessions LiveSession[]
@@ -322,13 +323,31 @@ model Deity {
   pujas       Puja[]  @relation("PujaDeities")
 }
 
+enum FestivalKind {
+  FESTIVAL
+  VRAT
+  EKADASHI
+  PURNIMA
+  AMAVASYA
+  SANKRANTI
+}
+
 model Festival {
-  id          String  @id @default(cuid())
-  name        String
-  slug        String  @unique
-  description String  @default("")
-  imageUrl    String?
-  pujas       Puja[]  @relation("PujaFestivals")
+  id            String       @id @default(cuid())
+  name          String
+  nameHi        String       @default("")
+  slug          String       @unique
+  description   String       @default("")
+  descriptionHi String       @default("")
+  imageUrl      String?
+  /// The day it falls on this year, set by the admin. Null keeps it off the calendar.
+  date          DateTime?    @db.Date
+  /// Last day, for festivals that span several days (Navratri).
+  dateEnd       DateTime?    @db.Date
+  kind          FestivalKind @default(FESTIVAL)
+  pujas         Puja[]       @relation("PujaFestivals")
+
+  @@index([date])
 }
 
 model Benefit {
@@ -423,31 +442,31 @@ model ProductOrder {
 }
 
 model Puja {
-  id           String           @id @default(cuid())
-  title        String
-  slug         String           @unique
-  summary      String           @default("")
-  description  String           @default("")
+  id            String           @id @default(cuid())
+  title         String
+  slug          String           @unique
+  summary       String           @default("")
+  description   String           @default("")
   // Hindi copy, entered alongside the English in the admin form. Blank means
   // "not translated yet" and the English is shown instead — see
   // packages/shared/src/format.ts `localized`.
-  titleHi       String          @default("")
-  summaryHi     String          @default("")
-  descriptionHi String          @default("")
+  titleHi       String           @default("")
+  summaryHi     String           @default("")
+  descriptionHi String           @default("")
   // The "features" bullets on the puja page, edited per puja in the admin
   // form. New pujas start from the standard four; keep in step with
   // DEFAULT_PUJA_FEATURES in packages/shared/src/format.ts.
-  features      String[]        @default(["Verified pandit trained in scriptural procedures", "Organic, premium samagri elements organized beforehand", "Rigorous rituals scheduled on correct shastric muhurats", "Recorded video updates and prasad delivery included"])
-  featuresHi    String[]        @default(["शास्त्रीय विधि में प्रशिक्षित सत्यापित पंडित", "जैविक, उत्तम पूजा सामग्री पहले से व्यवस्थित", "शुद्ध शास्त्रीय मुहूर्त पर विधिवत अनुष्ठान", "पूजा का वीडियो और प्रसाद वितरण शामिल"])
-  imageUrl     String?
-  locationType PujaLocationType
-  templeId     String?
-  temple       Temple?          @relation(fields: [templeId], references: [id])
-  cityId       String?
-  city         City?            @relation(fields: [cityId], references: [id])
-  isActive     Boolean          @default(true)
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
+  features      String[]         @default(["Verified pandit trained in scriptural procedures", "Organic, premium samagri elements organized beforehand", "Rigorous rituals scheduled on correct shastric muhurats", "Recorded video updates and prasad delivery included"])
+  featuresHi    String[]         @default(["शास्त्रीय विधि में प्रशिक्षित सत्यापित पंडित", "जैविक, उत्तम पूजा सामग्री पहले से व्यवस्थित", "शुद्ध शास्त्रीय मुहूर्त पर विधिवत अनुष्ठान", "पूजा का वीडियो और प्रसाद वितरण शामिल"])
+  imageUrl      String?
+  locationType  PujaLocationType
+  templeId      String?
+  temple        Temple?          @relation(fields: [templeId], references: [id])
+  cityId        String?
+  city          City?            @relation(fields: [cityId], references: [id])
+  isActive      Boolean          @default(true)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
 
   packages     Package[]
   deities      Deity[]       @relation("PujaDeities")
@@ -648,14 +667,14 @@ model Booking {
 
   /// The grand total: package + add-ons. Razorpay, the admin revenue rollup
   /// and the confirmation email all read this, so it stays the total.
-  amountInr    Int
+  amountInr        Int
   /// The package price at booking time. Stored rather than read back through
   /// `package`, because editing a puja replaces its packages
   /// (catalog/packages.ts `replacePujaPackages`), so the original price is
   /// not recoverable afterwards.
-  packageAmountInr Int @default(0)
-  videoUrl     String?
-  thumbnailUrl String?
+  packageAmountInr Int     @default(0)
+  videoUrl         String?
+  thumbnailUrl     String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -882,4 +901,42 @@ model ChadhavaOrderItem {
   quantity Int
 
   @@index([orderId])
+}
+
+/// Responses from the astrology provider, kept so the same question is only
+/// paid for once. `key` is a sha256 of the normalised input and language.
+model AstrologyCache {
+  id        String    @id @default(cuid())
+  kind      String
+  key       String
+  payload   Json
+  fetchedAt DateTime  @default(now())
+  /// Null means it never goes stale (a panchang for a given day and place).
+  expiresAt DateTime?
+
+  @@unique([kind, key])
+}
+
+/// A birth profile a customer saved so they can reopen a kundli or use it
+/// in matching. Personal data: owner-only, removed with the account.
+model KundliProfile {
+  id        String  @id @default(cuid())
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String
+  name      String
+  gender    Gender  @default(UNSPECIFIED)
+  /// Local birth date and time at the birth place, "YYYY-MM-DD" and "HH:mm".
+  birthDate String
+  birthTime String
+  placeName String
+  lat       Float
+  lng       Float
+  tz        String
+  isSelf    Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
 }

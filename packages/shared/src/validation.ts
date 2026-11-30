@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PujaLocationType, UserRole } from './enums';
+import { FestivalKind, PujaLocationType, UserRole } from './enums';
 
 /** Indian mobile number (10 digits, optional +91). */
 export const phoneSchema = z
@@ -244,7 +244,24 @@ export type CreateTempleInput = z.infer<typeof createTempleSchema>;
 
 export const createDeitySchema = namedEntitySchema;
 export type CreateDeityInput = z.infer<typeof createDeitySchema>;
-export const createFestivalSchema = namedEntitySchema;
+/** A festival is also a calendar entry once the admin gives it a date. */
+const festivalDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD')
+  .nullable()
+  .optional()
+  .or(z.literal('').transform(() => null));
+export const createFestivalSchema = namedEntitySchema
+  .extend({
+    nameHi: z.string().trim().max(120).optional().default(''),
+    descriptionHi: z.string().trim().max(8000).optional().default(''),
+    date: festivalDate,
+    dateEnd: festivalDate,
+    kind: z
+      .enum(Object.values(FestivalKind) as [FestivalKind, ...FestivalKind[]])
+      .optional()
+      .default(FestivalKind.FESTIVAL),
+  });
 export type CreateFestivalInput = z.infer<typeof createFestivalSchema>;
 export const createBenefitSchema = namedEntitySchema;
 export type CreateBenefitInput = z.infer<typeof createBenefitSchema>;

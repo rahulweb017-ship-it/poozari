@@ -72,5 +72,6 @@ export async function removeCustomers(ids: string[]) {
   await prisma.liveAccess.deleteMany({ where: { customerId: { in: ids } } });
   // Order items go with their order (onDelete: Cascade).
   await prisma.chadhavaOrder.deleteMany({ where: { customerId: { in: ids } } });
+  await prisma.kundliProfile.deleteMany({ where: { userId: { in: ids } } });
   await prisma.user.deleteMany({ where: { id: { in: ids } } });
 }

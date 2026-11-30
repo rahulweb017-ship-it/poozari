@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import type {
   CreateBenefitInput,
   CreateCityInput,
@@ -23,8 +24,23 @@ import {
   serializePuja,
   serializeProduct,
   serializeTemple,
+  festivalInclude,
+  toFestival,
   toNamed,
 } from './serializers';
+
+/** A YYYY-MM-DD day as the Date a `@db.Date` column stores. */
+const dayStart = (date: string) => new Date(`${date}T00:00:00Z`);
+
+/** Festival input with its date strings turned into Dates (null clears). */
+function festivalData(input: UpdateFestivalInput): Prisma.FestivalUpdateInput {
+  const { date, dateEnd, ...rest } = input;
+  return {
+    ...rest,
+    ...(date !== undefined ? { date: date ? dayStart(date) : null } : {}),
+    ...(dateEnd !== undefined ? { dateEnd: dateEnd ? dayStart(dateEnd) : null } : {}),
+  };
+}
 
 /** Translate a Prisma foreign-key violation into a friendly "in use" error. */
 function guardInUse(e: any, label: string): never {
@@ -295,14 +311,35 @@ export class CatalogService {
     }
   }
 
-  async listFestivals() {
-    return (await this.prisma.festival.findMany({ orderBy: { name: 'asc' } })).map(toNamed);
+  /**
+   * Every festival by name, or, given a range, the dated ones that overlap it
+   * in calendar order.
+   */
+  async listFestivals(range: { from?: string; to?: string } = {}) {
+    const dated = Boolean(range.from || range.to);
+    const rows = await this.prisma.festival.findMany({
+      where: dated
+        ? {
+            date: { not: null, ...(range.to ? { lte: dayStart(range.to) } : {}) },
+            ...(range.from
+              ? { OR: [{ dateEnd: { gte: dayStart(range.from) } }, { dateEnd: null, date: { gte: dayStart(range.from) } }] }
+              : {}),
+          }
+        : undefined,
+      orderBy: dated ? { date: 'asc' } : { name: 'asc' },
+      include: festivalInclude,
+    });
+    return rows.map(toFestival);
   }
   async createFestival(input: CreateFestivalInput) {
-    return toNamed(await this.prisma.festival.create({ data: input }));
+    return toFestival(
+      await this.prisma.festival.create({ data: festivalData(input) as Prisma.FestivalCreateInput, include: festivalInclude }),
+    );
   }
   async updateFestival(id: string, input: UpdateFestivalInput) {
-    return toNamed(await this.prisma.festival.update({ where: { id }, data: input }));
+    return toFestival(
+      await this.prisma.festival.update({ where: { id }, data: festivalData(input), include: festivalInclude }),
+    );
   }
   async deleteFestival(id: string) {
     try {

@@ -135,3 +135,15 @@ export const BOOKING_STATUS_FLOW: BookingStatus[] = [
   BookingStatus.IN_PROGRESS,
   BookingStatus.COMPLETED,
 ];
+
+/** What sort of day a calendar entry marks. */
+export const FestivalKind = {
+  FESTIVAL: 'FESTIVAL',
+  VRAT: 'VRAT',
+  EKADASHI: 'EKADASHI',
+  PURNIMA: 'PURNIMA',
+  AMAVASYA: 'AMAVASYA',
+  SANKRANTI: 'SANKRANTI',
+} as const;
+export type FestivalKind = (typeof FestivalKind)[keyof typeof FestivalKind];
+export const FESTIVAL_KINDS = Object.values(FestivalKind);

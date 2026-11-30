@@ -1,4 +1,4 @@
-import type { Addon, City, NamedEntity, Product, Puja, PujaPackage, Temple } from '@poozari/shared';
+import type { Addon, City, Festival, FestivalKind, NamedEntity, Product, Puja, PujaPackage, Temple } from '@poozari/shared';
 
 export const pujaInclude = {
   packages: { where: { archived: false } },
@@ -117,3 +117,38 @@ export function serializeProduct(product: any): Product {
 }
 
 export { toNamed };
+
+/** Pujas shown beside a festival on the calendar. */
+export const festivalInclude = {
+  pujas: { where: { isActive: true }, select: { slug: true, title: true, titleHi: true }, take: 6 },
+} as const;
+
+const isoDay = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null);
+
+export function toFestival(f: {
+  id: string;
+  name: string;
+  nameHi: string;
+  slug: string;
+  description: string;
+  descriptionHi: string;
+  imageUrl: string | null;
+  date: Date | null;
+  dateEnd: Date | null;
+  kind: FestivalKind;
+  pujas?: { slug: string; title: string; titleHi: string | null }[];
+}): Festival {
+  return {
+    id: f.id,
+    name: f.name,
+    nameHi: f.nameHi,
+    slug: f.slug,
+    description: f.description,
+    descriptionHi: f.descriptionHi,
+    imageUrl: f.imageUrl,
+    kind: f.kind,
+    date: isoDay(f.date),
+    dateEnd: isoDay(f.dateEnd),
+    pujas: f.pujas ?? [],
+  };
+}

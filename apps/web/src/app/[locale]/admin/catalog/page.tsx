@@ -16,8 +16,17 @@ import {
 import { AdminShell } from '@/components/admin-shell';
 import { ImagePicker } from '@/components/image-picker';
 import { api } from '@/lib/client';
-import type { City } from '@poozari/shared';
+import { FESTIVAL_KINDS, type City, type FestivalKind } from '@poozari/shared';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+
+const FESTIVAL_KIND_LABELS: Record<FestivalKind, string> = {
+  FESTIVAL: 'Festival',
+  VRAT: 'Vrat',
+  EKADASHI: 'Ekadashi',
+  PURNIMA: 'Purnima',
+  AMAVASYA: 'Amavasya',
+  SANKRANTI: 'Sankranti',
+};
 
 function slugify(v: string) {
   return v.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -31,13 +40,28 @@ interface EntityConfig {
   icon: string;
   hasState?: boolean;
   hasCity?: boolean;
+  /** Festivals carry a date and kind for the astrology calendar. */
+  hasCalendar?: boolean;
   list: () => Promise<any[]>;
   create: (d: any) => Promise<any>;
   update: (id: string, d: any) => Promise<any>;
   remove: (id: string) => Promise<any>;
 }
 
-const EMPTY_FORM = { name: '', slug: '', state: '', description: '', imageUrl: '', cityId: '' };
+const EMPTY_FORM = {
+  name: '',
+  slug: '',
+  state: '',
+  description: '',
+  imageUrl: '',
+  cityId: '',
+  // Festivals only: Hindi copy and the calendar date.
+  nameHi: '',
+  descriptionHi: '',
+  date: '',
+  dateEnd: '',
+  kind: 'FESTIVAL' as FestivalKind,
+};
 
 const ENTITIES: EntityConfig[] = [
   {
@@ -78,6 +102,7 @@ const ENTITIES: EntityConfig[] = [
     label: 'Festivals',
     singular: 'Festival',
     icon: '🎉',
+    hasCalendar: true,
     list: () => api.listFestivals(),
     create: (d) => api.adminCreateFestival(d),
     update: (id, d) => api.adminUpdateFestival(id, d),
@@ -202,6 +227,11 @@ function CrudSection({
       description: item.description ?? '',
       imageUrl: item.imageUrl ?? '',
       cityId: item.cityId ?? '',
+      nameHi: item.nameHi ?? '',
+      descriptionHi: item.descriptionHi ?? '',
+      date: item.date ?? '',
+      dateEnd: item.dateEnd ?? '',
+      kind: item.kind ?? 'FESTIVAL',
     });
     setFormOpen(true);
   }
@@ -218,6 +248,23 @@ function CrudSection({
         imageUrl: form.imageUrl || undefined,
       };
       if (config.hasState) payload.state = form.state;
+      if (config.hasCalendar) {
+        if (form.dateEnd && !form.date) {
+          setFormError('Set the start date before the end date.');
+          setBusy(false);
+          return;
+        }
+        if (form.date && form.dateEnd && form.dateEnd < form.date) {
+          setFormError('The end date is before the start date.');
+          setBusy(false);
+          return;
+        }
+        payload.nameHi = form.nameHi;
+        payload.descriptionHi = form.descriptionHi;
+        payload.date = form.date || null;
+        payload.dateEnd = form.dateEnd || null;
+        payload.kind = form.kind;
+      }
       if (config.hasCity) {
         if (!form.cityId) {
           setFormError('Please choose a city for this temple.');
@@ -279,6 +326,17 @@ function CrudSection({
     ...(config.hasState
       ? [{ key: 'state', header: 'State', render: (item: any) => item.state || '—' }]
       : []),
+    ...(config.hasCalendar
+      ? [
+          {
+            key: 'date',
+            header: 'Date',
+            render: (item: any) =>
+              item.date ? `${item.date}${item.dateEnd && item.dateEnd !== item.date ? ` → ${item.dateEnd}` : ''}` : '—',
+          },
+          { key: 'kind', header: 'Kind', render: (item: any) => FESTIVAL_KIND_LABELS[item.kind as FestivalKind] ?? '—' },
+        ]
+      : []),
     ...(config.key === 'cities'
       ? [
           {
@@ -304,6 +362,14 @@ function CrudSection({
       { header: 'Slug', value: (item) => item.slug },
       ...(config.hasCity ? [{ header: 'City', value: (item: any) => itemCity(item) } as CsvColumn<any>] : []),
       ...(config.hasState ? [{ header: 'State', value: (item: any) => item.state } as CsvColumn<any>] : []),
+      ...(config.hasCalendar
+        ? ([
+            { header: 'Name (Hindi)', value: (item: any) => item.nameHi },
+            { header: 'Date', value: (item: any) => item.date },
+            { header: 'End date', value: (item: any) => item.dateEnd },
+            { header: 'Kind', value: (item: any) => item.kind },
+          ] as CsvColumn<any>[])
+        : []),
       ...(config.key === 'cities'
         ? [{ header: 'Temples', value: (item: any) => item.templeCount } as CsvColumn<any>]
         : []),
@@ -420,6 +486,14 @@ function CrudSection({
                 { label: 'Slug', value: viewing.slug ? `/${viewing.slug}` : null },
                 ...(config.hasCity ? [{ label: 'City', value: itemCity(viewing) }] : []),
                 ...(config.hasState ? [{ label: 'State', value: viewing.state }] : []),
+                ...(config.hasCalendar
+                  ? [
+                      { label: 'Name (Hindi)', value: viewing.nameHi },
+                      { label: 'Date', value: viewing.date },
+                      { label: 'End date', value: viewing.dateEnd },
+                      { label: 'Kind', value: FESTIVAL_KIND_LABELS[viewing.kind as FestivalKind] },
+                    ]
+                  : []),
                 ...(config.key === 'cities'
                   ? [{ label: 'Temples', value: typeof viewing.templeCount === 'number' ? viewing.templeCount : null }]
                   : []),
@@ -484,6 +558,41 @@ function CrudSection({
             <label className="label">Description</label>
             <textarea className="input" rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           </div>
+          {config.hasCalendar ? (
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="label">Name (Hindi)</label>
+                  <input className="input" value={form.nameHi} onChange={(e) => setForm({ ...form, nameHi: e.target.value })} />
+                </div>
+                <div>
+                  <label className="label">Kind</label>
+                  <select className="input" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value as FestivalKind })}>
+                    {FESTIVAL_KINDS.map((k) => (
+                      <option key={k} value={k}>{FESTIVAL_KIND_LABELS[k]}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="label">Description (Hindi)</label>
+                <textarea className="input" rows={2} value={form.descriptionHi} onChange={(e) => setForm({ ...form, descriptionHi: e.target.value })} />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="label">Date this year</label>
+                  <input type="date" className="input" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+                </div>
+                <div>
+                  <label className="label">End date (multi-day)</label>
+                  <input type="date" className="input" value={form.dateEnd} min={form.date || undefined} onChange={(e) => setForm({ ...form, dateEnd: e.target.value })} />
+                </div>
+              </div>
+              <p className="text-3xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Shown on the festival calendar and monthly panchang once dated. Check the date against a published panchang.
+              </p>
+            </>
+          ) : null}
           <ImagePicker
             label="Image"
             value={form.imageUrl}
