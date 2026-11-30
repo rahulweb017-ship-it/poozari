@@ -26,7 +26,8 @@
     "digitalPuja": "Digital puja",
     "deity": "By deity",
     "primaryAria": "Primary",
-    "panditLogin": "Pandit login"
+    "panditLogin": "Pandit login",
+    "chadhava": "Chadhava"
   },
   "footer": {
     "tagline": "Authentic Vedic rituals, performed by verified pandits and delivered to you as a recorded pooja video with prasad.",
@@ -50,7 +51,8 @@
     "faq": "FAQ",
     "enquiry": "Puja enquiry",
     "panditLogin": "Pandit login",
-    "userLogin": "User login"
+    "userLogin": "User login",
+    "chadhava": "Chadhava offerings"
   },
   "common": {
     "from": "From",
@@ -886,7 +888,8 @@
       "aria": "Customer account",
       "bookings": "My Bookings",
       "orders": "Product Orders",
-      "profile": "Profile & Security"
+      "profile": "Profile & Security",
+      "chadhava": "Chadhava"
     },
     "status": {
       "PENDING_PAYMENT": "Awaiting payment",
@@ -1009,5 +1012,122 @@
     "next": "Next slide",
     "position": "Slide {current} of {total}",
     "showSlide": "Show slide: {title}"
+  },
+  "chadhava": {
+    "metaTitle": "Chadhava — temple offerings in your name",
+    "metaDescription": "Offer flowers, diyas, bhog and more at sacred temples. The priest makes the offering with a sankalp in your name, and you receive a video of it.",
+    "pill": "Chadhava",
+    "titleLead": "Offerings at sacred temples,",
+    "titleAccent": "in your name",
+    "subtitle": "Choose flowers, diyas, bhog and more. The temple priest offers them with a sankalp in your name and gotra, and you receive a video of the offering.",
+    "from": "From",
+    "offerNow": "Offer now",
+    "bookingClosed": "Bookings closed",
+    "emptyTitle": "No offerings open right now",
+    "emptyBody": "New temple offerings are added every week. Please check back soon.",
+    "howTitle": "How chadhava works",
+    "steps": [
+      {
+        "title": "Choose your offerings",
+        "text": "Pick the items you want offered and how many of each."
+      },
+      {
+        "title": "Give your sankalp",
+        "text": "Enter your name, gotra and wish. The priest recites them as the offering is made."
+      },
+      {
+        "title": "Watch the video",
+        "text": "The offering is filmed at the temple. The video appears in your account, usually within 24–48 hours."
+      }
+    ],
+    "breadcrumb": "Chadhava",
+    "temple": "Temple",
+    "when": "When",
+    "benefits": "Benefits",
+    "chooseTitle": "Choose your offerings",
+    "chooseLead": "Add as many as you like. Each one is offered in your name.",
+    "upTo": "Up to {max}",
+    "add": "Add",
+    "decrease": "One fewer {name}",
+    "increase": "One more {name}",
+    "selected": "{count, plural, =0 {Nothing chosen yet} one {# offering chosen} other {# offerings chosen}}",
+    "total": "Total",
+    "continue": "Continue",
+    "closedNotice": "Bookings for this offering have closed.",
+    "faqTitle": "Questions",
+    "faq": [
+      {
+        "q": "How is the offering made?",
+        "a": "A priest at the temple makes your offering with a sankalp in your name and gotra, and films it."
+      },
+      {
+        "q": "When will I receive the video?",
+        "a": "Usually within 24–48 hours of the offering. It appears under Chadhava in your account, and we email you when it is ready."
+      },
+      {
+        "q": "Can I offer several items at once?",
+        "a": "Yes. Choose as many items as you like, in any quantity up to the limit shown, and pay for them together."
+      },
+      {
+        "q": "What if I make a mistake in my details?",
+        "a": "Contact us before the offering date and we will correct the sankalp."
+      }
+    ],
+    "checkout": {
+      "pill": "Secure checkout",
+      "title": "Your sankalp",
+      "subtitle": "The priest recites these details as your offering is made.",
+      "back": "Back to offering",
+      "loading": "Loading checkout…",
+      "notFound": "Offering not found",
+      "nothingSelected": "You have not chosen any offerings yet.",
+      "chooseAgain": "Choose offerings",
+      "devoteeName": "Devotee name",
+      "gotra": "Gotra",
+      "gotraHint": "Leave blank if you do not know it.",
+      "sankalp": "Your wish (sankalp)",
+      "sankalpPlaceholder": "e.g. Good health for my family",
+      "mobile": "Mobile number",
+      "email": "Email address",
+      "emailHint": "We email the confirmation and the video link here.",
+      "summary": "Your offering",
+      "total": "Total",
+      "pay": "Pay {amount}",
+      "processing": "Processing…",
+      "securePayment": "Secure payment via Razorpay",
+      "errorLoad": "Could not load the offering",
+      "errorCheckout": "Could not complete checkout",
+      "paymentCancelled": "Payment was cancelled. Your order is saved and unpaid; you can pay for it from your account."
+    },
+    "account": {
+      "title": "My chadhava",
+      "lead": "Your temple offerings and their videos.",
+      "emptyTitle": "You have not booked a chadhava yet",
+      "browse": "Browse offerings",
+      "back": "Back to my chadhava",
+      "loading": "Loading…",
+      "loadFailed": "Could not load this order",
+      "paidTitle": "Your chadhava is booked",
+      "paidBody": "Your payment is received. The priest will make your offering, and the video will appear here, usually within 24–48 hours.",
+      "reference": "Ref {reference}",
+      "bookedOn": "Booked on {date}",
+      "items": "Offerings",
+      "totalPaid": "Total",
+      "sankalpTitle": "Sankalp",
+      "devotee": "Devotee",
+      "gotra": "Gotra",
+      "wish": "Wish",
+      "videoTitle": "Video of your offering",
+      "videoPending": "Video on its way",
+      "videoPendingBody": "We will notify you once the offering video is uploaded, usually within 24–48 hours.",
+      "payNow": "Pay now",
+      "awaitingPayment": "This order has not been paid yet."
+    },
+    "status": {
+      "PENDING_PAYMENT": "Awaiting payment",
+      "CONFIRMED": "Confirmed",
+      "COMPLETED": "Video ready",
+      "CANCELLED": "Cancelled"
+    }
   }
 }
