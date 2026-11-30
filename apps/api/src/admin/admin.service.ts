@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { BookingStatus } from '@poozari/shared';
 import { bookingInclude, serializeBooking } from '../bookings/booking.serializer';
+import { chadhavaStats } from '../chadhava/chadhava.stats';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -27,7 +28,7 @@ export class AdminService {
   }
 
   async dashboard() {
-    const [total, paid, assigned, completed, revenue, pandits, customers] = await Promise.all([
+    const [total, paid, assigned, completed, revenue, pandits, customers, chadhava] = await Promise.all([
       this.prisma.booking.count(),
       this.prisma.booking.count({ where: { status: BookingStatus.PAID } }),
       this.prisma.booking.count({ where: { status: BookingStatus.ASSIGNED } }),
@@ -38,6 +39,7 @@ export class AdminService {
       }),
       this.prisma.panditProfile.count(),
       this.prisma.user.count({ where: { role: 'CUSTOMER' } }),
+      chadhavaStats(this.prisma),
     ]);
     return {
       totalBookings: total,
@@ -47,6 +49,9 @@ export class AdminService {
       revenueInr: revenue._sum.amountInr ?? 0,
       pandits,
       customers,
+      chadhavaPaidOrders: chadhava.paidOrders,
+      chadhavaAwaitingVideo: chadhava.awaitingVideo,
+      chadhavaRevenueInr: chadhava.revenueInr,
     };
   }
 }

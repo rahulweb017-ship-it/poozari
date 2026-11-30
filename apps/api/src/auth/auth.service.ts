@@ -24,6 +24,7 @@ import type {
 import { UserRole } from '@poozari/shared';
 import {
   BookingStatus,
+  ChadhavaStatus,
   Gender,
   LiveAccessStatus,
   LiveSessionStatus,
@@ -396,7 +397,7 @@ export class AuthService {
     const files = await this.prisma.$transaction(async (tx) => {
       const user = await tx.user.findUniqueOrThrow({ where: { id: userId } });
 
-      const [activeBookings, activeOrders, activeTickets] = await Promise.all([
+      const [activeBookings, activeOrders, activeTickets, activeChadhava] = await Promise.all([
         tx.booking.count({
           where: {
             customerId: userId,
@@ -426,8 +427,12 @@ export class AuthService {
             liveSession: { status: { not: LiveSessionStatus.ENDED } },
           },
         }),
+        // Paid, but the offering is not yet made: the priest needs the sankalp.
+        tx.chadhavaOrder.count({
+          where: { customerId: userId, status: ChadhavaStatus.CONFIRMED },
+        }),
       ]);
-      if (activeBookings || activeOrders || activeTickets) {
+      if (activeBookings || activeOrders || activeTickets || activeChadhava) {
         throw new ConflictException(
           'You have a paid booking, order or live darshan still in progress. You can delete your account once it is complete, or contact us for help.',
         );
@@ -442,11 +447,21 @@ export class AuthService {
         where: { customerId: userId, status: ProductOrderStatus.PENDING_PAYMENT },
         data: { status: ProductOrderStatus.CANCELLED },
       });
-
-      const media = await tx.booking.findMany({
-        where: { customerId: userId },
-        select: { videoUrl: true, thumbnailUrl: true },
+      await tx.chadhavaOrder.updateMany({
+        where: { customerId: userId, status: ChadhavaStatus.PENDING_PAYMENT },
+        data: { status: ChadhavaStatus.CANCELLED },
       });
+
+      const media = [
+        ...(await tx.booking.findMany({
+          where: { customerId: userId },
+          select: { videoUrl: true, thumbnailUrl: true },
+        })),
+        ...(await tx.chadhavaOrder.findMany({
+          where: { customerId: userId },
+          select: { videoUrl: true, thumbnailUrl: true },
+        })),
+      ];
 
       await tx.booking.updateMany({
         where: { customerId: userId },
@@ -473,6 +488,19 @@ export class AuthService {
           addressLine: '',
           city: '',
           pincode: '',
+        },
+      });
+      // The sankalp names the devotee and their family line: personal, so blanked.
+      await tx.chadhavaOrder.updateMany({
+        where: { customerId: userId },
+        data: {
+          devoteeName: DELETED_USER_NAME,
+          gotra: '',
+          sankalp: '',
+          contactPhone: '',
+          contactEmail: null,
+          videoUrl: null,
+          thumbnailUrl: null,
         },
       });
       await tx.review.updateMany({

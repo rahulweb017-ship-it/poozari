@@ -198,6 +198,72 @@ export function videoReady(input: {
   };
 }
 
+/** A chadhava order was paid for. */
+export function chadhavaConfirmation(input: {
+  reference: string;
+  devoteeName: string;
+  eventTitle: string;
+  templeName?: string | null;
+  scheduleLabel?: string;
+  items: { name: string; priceInr: number; quantity: number }[];
+  amountInr: number;
+  gotra?: string;
+  accountUrl: string;
+}): Omit<SendEmailOptions, 'to'> {
+  const lines = [
+    `Namaste ${input.devoteeName},`,
+    '',
+    'Your chadhava is booked and your payment has been received.',
+    '',
+    `Reference: ${input.reference}`,
+    `Offering:  ${input.eventTitle}`,
+    input.templeName ? `Temple:    ${input.templeName}` : null,
+    input.scheduleLabel ? `When:      ${input.scheduleLabel}` : null,
+    input.gotra ? `Gotra:     ${input.gotra}` : null,
+    '',
+    'What you are offering:',
+    ...input.items.map((item) => {
+      const label = `${item.name} × ${item.quantity}`;
+      return `  ${label}${' '.repeat(Math.max(1, 28 - label.length))}${formatInr(item.priceInr * item.quantity)}`;
+    }),
+    `Amount:    ${formatInr(input.amountInr)}`,
+    '',
+    'What happens next:',
+    '  1. The temple priest makes your offering with a sankalp in your name.',
+    '  2. It is filmed, and the video appears in your account, usually',
+    '     within 24–48 hours of the offering.',
+    '',
+    `Track it here: ${input.accountUrl}`,
+    SIGNOFF.trim(),
+  ].filter((line) => line !== null);
+  return {
+    subject: `Your chadhava is booked — ${input.reference}`,
+    text: lines.join('\n'),
+  };
+}
+
+/** The video of a chadhava offering is ready. */
+export function chadhavaVideoReady(input: {
+  reference: string;
+  devoteeName: string;
+  eventTitle: string;
+  accountUrl: string;
+}): Omit<SendEmailOptions, 'to'> {
+  return {
+    subject: `Your chadhava video is ready — ${input.reference}`,
+    text: [
+      `Namaste ${input.devoteeName},`,
+      '',
+      `Your offering for ${input.eventTitle} has been made and the video is ready.`,
+      '',
+      `Watch it here: ${input.accountUrl}`,
+      '',
+      `Reference: ${input.reference}`,
+      SIGNOFF.trim(),
+    ].join('\n'),
+  };
+}
+
 /**
  * Login details for a pujari whose application was approved. The password is
  * temporary and stays out of the subject, which the email service logs.

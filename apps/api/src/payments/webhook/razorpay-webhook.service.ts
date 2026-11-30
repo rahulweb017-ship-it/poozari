@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { ChadhavaService } from '../../chadhava/chadhava.service';
 import { LiveService } from '../../live/live.service';
 import { ProductOrdersService } from '../../product-orders/product-orders.service';
 import { PaymentsService } from '../payments.service';
@@ -7,7 +8,7 @@ import { PaymentsService } from '../payments.service';
  * Routes a verified Razorpay webhook to whichever record owns the order.
  *
  * A Razorpay order id is unique across the account, so exactly one of the
- * three flows owns any given one. Each `settleByOrderId` returns false when
+ * payment flows owns any given one. Each `settleByOrderId` returns false when
  * the order is not its own, and we stop at the first that claims it.
  */
 @Injectable()
@@ -18,6 +19,7 @@ export class RazorpayWebhookService {
     private readonly payments: PaymentsService,
     private readonly productOrders: ProductOrdersService,
     private readonly live: LiveService,
+    private readonly chadhava: ChadhavaService,
   ) {}
 
   async handle(event: string, payload: any): Promise<void> {
@@ -34,7 +36,8 @@ export class RazorpayWebhookService {
       const settled =
         (await this.payments.settleByOrderId(orderId, paymentId)) ||
         (await this.productOrders.settleByOrderId(orderId, paymentId)) ||
-        (await this.live.settleByOrderId(orderId, paymentId));
+        (await this.live.settleByOrderId(orderId, paymentId)) ||
+        (await this.chadhava.settleByOrderId(orderId, paymentId));
 
       if (settled) {
         this.logger.log(`Webhook ${event}: settled ${orderId} (${paymentId}).`);
@@ -49,7 +52,8 @@ export class RazorpayWebhookService {
     if (event === 'payment.failed') {
       const marked =
         (await this.payments.failByOrderId(orderId)) ||
-        (await this.productOrders.failByOrderId(orderId));
+        (await this.productOrders.failByOrderId(orderId)) ||
+        (await this.chadhava.failByOrderId(orderId));
       if (marked) this.logger.log(`Webhook payment.failed: marked ${orderId} failed.`);
       return;
     }

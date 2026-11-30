@@ -4,6 +4,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { AddonsModule } from './addons/addons.module';
 import { AdminModule } from './admin/admin.module';
 import { AuthModule } from './auth/auth.module';
+import { ChadhavaModule } from './chadhava/chadhava.module';
 import { BookingsModule } from './bookings/bookings.module';
 import { CatalogModule } from './catalog/catalog.module';
 import { ContentModule } from './content/content.module';
@@ -37,6 +38,7 @@ import { StorageModule } from './storage/storage.module';
     BookingsModule,
     PaymentsModule,
     ProductOrdersModule,
+    ChadhavaModule,
     RazorpayWebhookModule,
     AdminModule,
     EarningsModule,
