@@ -81,8 +81,8 @@ h1, h2, h3, .font-display {
 
 /* ─── Nav Links ──────────────────────────────────────────────────── */
 .nav-link {
-  @apply relative text-sm font-semibold transition-colors duration-300;
-  color: hsl(var(--foreground) / 0.8);
+  @apply relative text-base font-semibold transition-colors duration-300;
+  color: #000;
 }
 .nav-link:hover,
 .nav-link[aria-current='page'] {

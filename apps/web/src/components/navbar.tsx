@@ -6,20 +6,29 @@ import { useAuth } from '@/lib/auth';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
-/** Main links, shown across the bar on desktop. */
-const PRIMARY = [
+interface NavItem {
+  href: string;
+  key: string;
+}
+
+/** The four ways to book a puja, grouped under "Pujas". */
+const PUJAS: readonly NavItem[] = [
   { href: '/puja?locationType=HOME', key: 'pujas' },
   { href: '/digital-puja', key: 'digitalPuja' },
   { href: '/teerth-puja', key: 'teerthPuja' },
-  { href: '/chadhava', key: 'chadhava' },
   { href: '/live-darshan', key: 'liveDarshan' },
+];
+
+/** Main links, shown across the bar on desktop after "Pujas". */
+const PRIMARY: readonly NavItem[] = [
+  { href: '/chadhava', key: 'chadhava' },
   { href: '/products', key: 'products' },
   { href: '/temples', key: 'temples' },
   { href: '/astrology', key: 'astrology' },
-] as const;
+];
 
 /** Everything else, behind "More" on desktop and listed in full on mobile. */
-const SECONDARY = [
+const SECONDARY: readonly NavItem[] = [
   { href: '/about', key: 'about' },
   { href: '/how-it-works', key: 'howItWorks' },
   { href: '/blog', key: 'blog' },
@@ -27,30 +36,121 @@ const SECONDARY = [
   { href: '/faq', key: 'faq' },
   { href: '/contact', key: 'contact' },
   { href: '/become-a-pujari', key: 'becomePujari' },
-] as const;
+];
+
+const isCurrent = (pathname: string, href: string) => pathname === href.split('?')[0];
+
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg
+      width="10"
+      height="10"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      className={`transition-transform ${open ? 'rotate-180' : ''}`}
+      aria-hidden="true"
+    >
+      <polyline points="6 9 12 15 18 9" />
+    </svg>
+  );
+}
+
+/** A desktop dropdown. Closes on a click outside, on Escape, or on picking a link. */
+function NavMenu({
+  label,
+  items,
+  itemLabel,
+  pathname,
+  align = 'left',
+}: {
+  label: string;
+  items: readonly NavItem[];
+  itemLabel: (key: string) => string;
+  pathname: string;
+  align?: 'left' | 'right';
+}) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const active = items.some((n) => isCurrent(pathname, n.href));
+
+  useEffect(() => {
+    if (!open) return;
+    const onClick = (event: MouseEvent) => {
+      if (box.current && !box.current.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={box} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="nav-link flex items-center gap-1 py-1"
+        aria-expanded={open}
+        aria-current={active ? 'page' : undefined}
+      >
+        {label}
+        <Chevron open={open} />
+      </button>
+      {open ? (
+        <div
+          className={`absolute ${align === 'right' ? 'right-0' : 'left-0'} top-full z-50 mt-2 min-w-[13rem] overflow-hidden rounded-2xl border bg-white shadow-elevated`}
+          style={{ borderColor: 'hsl(var(--border))' }}
+        >
+          {items.map((n) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              onClick={() => setOpen(false)}
+              className={`block px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-gray-50 ${
+                isCurrent(pathname, n.href) ? 'text-accent' : 'text-black'
+              }`}
+            >
+              {itemLabel(n.key)}
+            </Link>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 export function Navbar() {
   const { user, logout, ready } = useAuth();
   const pathname = usePathname();
   const t = useTranslations('nav');
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
-  const moreBox = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!moreOpen) return;
-    const onClick = (event: MouseEvent) => {
-      if (moreBox.current && !moreBox.current.contains(event.target as Node)) setMoreOpen(false);
-    };
-    document.addEventListener('mousedown', onClick);
-    return () => document.removeEventListener('mousedown', onClick);
-  }, [moreOpen]);
 
   // `usePathname` from @/i18n/navigation is locale-stripped, so these checks
   // work the same in every language.
   if (pathname.startsWith('/admin') || pathname.startsWith('/pandit')) return null;
 
   const label = (key: string) => t(key as never);
+
+  const mobileLink = (n: NavItem, indent = false) => (
+    <Link
+      key={n.href}
+      href={n.href}
+      onClick={() => setMobileOpen(false)}
+      className={`rounded-2xl py-3 text-base font-semibold transition-all ${indent ? 'pl-8 pr-4' : 'px-4'} ${
+        isCurrent(pathname, n.href) ? 'bg-accent-soft text-accent shadow-sm' : 'text-black hover:bg-gray-50'
+      }`}
+    >
+      {label(n.key)}
+    </Link>
+  );
 
   return (
     <>
@@ -73,60 +173,19 @@ export function Navbar() {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden items-center gap-5 xl:flex" aria-label={t('primaryAria')}>
+          <nav className="hidden items-center gap-6 xl:flex" aria-label={t('primaryAria')}>
+            <NavMenu label={t('pujasMenu')} items={PUJAS} itemLabel={label} pathname={pathname} />
             {PRIMARY.map((n) => (
               <Link
                 key={n.href}
                 href={n.href}
                 className="nav-link py-1"
-                aria-current={pathname === n.href.split('?')[0] ? 'page' : undefined}
+                aria-current={isCurrent(pathname, n.href) ? 'page' : undefined}
               >
-                {t(n.key)}
+                {label(n.key)}
               </Link>
             ))}
-
-            {/* Secondary links, collapsed */}
-            <div ref={moreBox} className="relative">
-              <button
-                type="button"
-                onClick={() => setMoreOpen(!moreOpen)}
-                className="nav-link flex items-center gap-1 py-1"
-                aria-expanded={moreOpen}
-              >
-                {t('more')}
-                <svg
-                  width="10"
-                  height="10"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  className={`transition-transform ${moreOpen ? 'rotate-180' : ''}`}
-                >
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
-              </button>
-              {moreOpen ? (
-                <div
-                  className="absolute right-0 top-full z-50 mt-2 min-w-[13rem] overflow-hidden rounded-2xl border bg-white shadow-elevated"
-                  style={{ borderColor: 'hsl(var(--border))' }}
-                >
-                  {SECONDARY.map((n) => (
-                    <Link
-                      key={n.href}
-                      href={n.href}
-                      onClick={() => setMoreOpen(false)}
-                      className={`block px-4 py-2.5 text-xs font-semibold transition-colors hover:bg-gray-50 ${
-                        pathname === n.href.split('?')[0] ? 'text-accent' : 'text-gray-700'
-                      }`}
-                    >
-                      {label(n.key)}
-                    </Link>
-                  ))}
-                </div>
-              ) : null}
-            </div>
+            <NavMenu label={t('more')} items={SECONDARY} itemLabel={label} pathname={pathname} align="right" />
           </nav>
 
           {/* Desktop: language, currency, auth */}
@@ -203,20 +262,10 @@ export function Navbar() {
               </button>
             </div>
             <nav className="flex flex-col gap-1 p-5">
-              {[...PRIMARY, ...SECONDARY].map((n) => (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={`rounded-2xl px-4 py-3 text-sm font-semibold transition-all ${
-                    pathname === n.href.split('?')[0]
-                      ? 'bg-accent-soft text-accent shadow-sm'
-                      : 'text-gray-700 hover:bg-gray-50'
-                  }`}
-                >
-                  {label(n.key)}
-                </Link>
-              ))}
+              <p className="px-4 pb-1 pt-2 text-base font-bold text-black">{t('pujasMenu')}</p>
+              {PUJAS.map((n) => mobileLink(n, true))}
+              <div className="my-2 border-t" style={{ borderColor: 'hsl(var(--border) / 0.5)' }} />
+              {[...PRIMARY, ...SECONDARY].map((n) => mobileLink(n))}
             </nav>
             <div className="border-t p-5" style={{ borderColor: 'hsl(var(--border) / 0.5)' }}>
               {ready && user ? (
@@ -224,7 +273,7 @@ export function Navbar() {
                   <Link
                     href="/account/bookings"
                     onClick={() => setMobileOpen(false)}
-                    className="block rounded-2xl px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                    className="block rounded-2xl px-4 py-3 text-base font-semibold text-black hover:bg-gray-50"
                   >
                     {t('myAccount')}
                   </Link>
