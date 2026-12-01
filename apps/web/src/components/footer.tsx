@@ -3,6 +3,9 @@ import { WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from '@/lib/whatsapp';
 import { whatsappLink } from '@poozari/shared';
 import { getLocale, getTranslations } from 'next-intl/server';
 
+/** Legal name of the parent company; shown as-is in every language. */
+const PARENT_COMPANY = 'APPYSEA INTERNATIONAL';
+
 const EXPLORE = [
   { href: '/puja?locationType=HOME', key: 'pujasAtHome' },
   { href: '/digital-puja', key: 'digitalPuja' },
@@ -165,8 +168,11 @@ export async function Footer() {
         style={{ borderColor: 'rgba(255, 255, 255, 0.05)' }}
       >
         <div className="app-container flex flex-col items-center justify-between gap-4 sm:flex-row">
-          <span>
+          <span className="text-center sm:text-left">
             © {new Date().getFullYear()} poozari.com — {t('rights')}
+            <span className="mt-1 block sm:ml-1 sm:mt-0 sm:inline">
+              {t('parentCompany', { company: PARENT_COMPANY })}
+            </span>
           </span>
           <span className="font-bold text-saffron-500">Om Namah Shivaya 🙏</span>
         </div>
