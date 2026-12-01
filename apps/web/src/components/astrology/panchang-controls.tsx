@@ -25,6 +25,7 @@ export function PanchangControls({ date, place }: { date: string; place: PickedP
       params.set('lat', String(p.lat));
       params.set('lng', String(p.lng));
       params.set('tz', p.tz);
+      params.set('name', p.name);
     }
     router.push(`${pathname}?${params.toString()}`);
   };

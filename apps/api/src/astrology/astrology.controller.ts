@@ -6,6 +6,7 @@ import {
   matchRequestSchema,
   panchangMonthQuerySchema,
   panchangQuerySchema,
+  placeSearchQuerySchema,
   rashifalQuerySchema,
   rashiSlugSchema,
   updateKundliProfileSchema,
@@ -16,6 +17,7 @@ import {
   type MatchRequest,
   type PanchangMonthQuery,
   type PanchangQuery,
+  type PlaceSearchQuery,
   type RashifalQuery,
   type UpdateKundliProfileInput,
 } from '@poozari/shared';
@@ -24,6 +26,7 @@ import { RolesGuard } from '../common/roles.guard';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { AstrologyService } from './astrology.service';
 import { KundliProfilesService } from './kundli-profiles.service';
+import { PlacesService } from './places.service';
 import { AstrologyRateLimitGuard, RateLimit } from './rate-limit.guard';
 
 /**
@@ -35,7 +38,17 @@ import { AstrologyRateLimitGuard, RateLimit } from './rate-limit.guard';
 @UseGuards(AstrologyRateLimitGuard)
 @Controller('astrology')
 export class AstrologyController {
-  constructor(private readonly astrology: AstrologyService) {}
+  constructor(
+    private readonly astrology: AstrologyService,
+    private readonly places: PlacesService,
+  ) {}
+
+  /** Place picker search; answered from our database, never the provider. */
+  @RateLimit('search')
+  @Get('places')
+  searchPlaces(@Query(new ZodValidationPipe(placeSearchQuerySchema)) query: PlaceSearchQuery) {
+    return this.places.search(query);
+  }
 
   @RateLimit('lookup')
   @Get('panchang')

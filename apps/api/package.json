@@ -13,7 +13,8 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
     "prisma:studio": "prisma studio",
-    "seed": "tsx prisma/seed.ts"
+    "seed": "tsx prisma/seed.ts",
+    "places:import": "tsx scripts/import-places.ts"
   },
   "dependencies": {
     "@nestjs/common": "^10.4.4",
@@ -26,6 +27,7 @@
     "bcryptjs": "^2.4.3",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
+    "fflate": "^0.8.3",
     "nodemailer": "^10.0.1",
     "razorpay": "^2.9.4",
     "reflect-metadata": "^0.2.2",

@@ -940,3 +940,39 @@ model KundliProfile {
 
   @@index([userId])
 }
+
+/// Searchable places for the astrology place picker: every inhabited place in
+/// India (down to villages) and towns of 1,000+ people elsewhere, from
+/// GeoNames (CC BY 4.0). Loaded by `pnpm --filter @poozari/api places:import`,
+/// never edited by hand. `id` is the GeoNames id.
+model GeoName {
+  id          Int    @id
+  name        String
+  /// One of its Devanagari names (see GeoNameHindi for all of them), else empty.
+  nameHi      String @default("")
+  /// Lower-case ASCII name, matched by prefix.
+  searchKey   String
+  district    String @default("")
+  state       String @default("")
+  countryCode String
+  country     String
+  lat         Float
+  lng         Float
+  tz          String
+  population  Int    @default(0)
+
+  hindiNames GeoNameHindi[]
+
+  @@index([searchKey(ops: raw("text_pattern_ops"))])
+}
+
+/// Every Devanagari name GeoNames has for a place (Varanasi: काशी and
+/// वाराणसी), so Hindi searches find it by any of them.
+model GeoNameHindi {
+  geoNameId Int
+  geoName   GeoName @relation(fields: [geoNameId], references: [id], onDelete: Cascade)
+  name      String
+
+  @@id([geoNameId, name])
+  @@index([name(ops: raw("text_pattern_ops"))])
+}

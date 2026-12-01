@@ -28,7 +28,8 @@
     "primaryAria": "Primary",
     "panditLogin": "Pandit login",
     "chadhava": "Chadhava",
-    "astrology": "Astrology"
+    "astrology": "Astrology",
+    "pujasMenu": "Pujas"
   },
   "footer": {
     "tagline": "Authentic Vedic rituals, performed by verified pandits and delivered to you as a recorded pooja video with prasad.",
@@ -1265,8 +1266,8 @@
     },
     "place": {
       "label": "Place",
-      "search": "Search a city",
-      "noMatch": "No city found. Enter coordinates instead.",
+      "search": "Search your town or village",
+      "noMatch": "Not found. Pick the nearest town (a few km makes no difference to a chart) or enter coordinates.",
       "manual": "Enter coordinates",
       "hideManual": "Choose a city instead",
       "lat": "Latitude",
@@ -1274,7 +1275,9 @@
       "tz": "Time zone",
       "tzHint": "IANA name, e.g. Asia/Kolkata",
       "use": "Use these coordinates",
-      "manualName": "{lat}, {lng}"
+      "manualName": "{lat}, {lng}",
+      "searching": "Searching…",
+      "credit": "Places from"
     },
     "birth": {
       "name": "Name",

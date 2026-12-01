@@ -4,6 +4,7 @@ import { AstrologyController, KundliProfilesController } from './astrology.contr
 import { ASTROLOGY_PROVIDER, type AstrologyProvider } from './astrology.provider';
 import { AstrologyService } from './astrology.service';
 import { KundliProfilesService } from './kundli-profiles.service';
+import { PlacesService } from './places.service';
 import { MockAstrologyProvider } from './mock.provider';
 import { ProkeralaProvider } from './prokerala.provider';
 import { AstrologyRateLimitGuard } from './rate-limit.guard';
@@ -34,6 +35,7 @@ function createProvider(config: ConfigService): AstrologyProvider {
   providers: [
     AstrologyService,
     KundliProfilesService,
+    PlacesService,
     AstrologyRateLimitGuard,
     { provide: ASTROLOGY_PROVIDER, inject: [ConfigService], useFactory: createProvider },
   ],

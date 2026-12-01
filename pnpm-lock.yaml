@@ -52,6 +52,9 @@ importers:
       class-validator:
         specifier: ^0.14.1
         version: 0.14.4
+      fflate:
+        specifier: ^0.8.3
+        version: 0.8.3
       nodemailer:
         specifier: ^10.0.1
         version: 10.0.1

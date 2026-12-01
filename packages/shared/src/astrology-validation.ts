@@ -118,3 +118,10 @@ export type KundliProfileInput = z.infer<typeof kundliProfileSchema>;
 
 export const updateKundliProfileSchema = kundliProfileSchema.partial();
 export type UpdateKundliProfileInput = z.infer<typeof updateKundliProfileSchema>;
+
+/** `GET /astrology/places?q=…&limit=…`: the place picker's search box. */
+export const placeSearchQuerySchema = z.object({
+  q: z.string().trim().min(1).max(80),
+  limit: z.coerce.number().int().min(1).max(20).default(10),
+});
+export type PlaceSearchQuery = z.infer<typeof placeSearchQuerySchema>;

@@ -1,22 +1,31 @@
 'use client';
 
-import { isValidTimeZone, searchPlaces, type GeoPlace, type Place } from '@poozari/shared';
+import { api } from '@/lib/client';
+import {
+  isValidTimeZone,
+  placeMatchFromListed,
+  placeMatchLabel,
+  searchPlaces,
+  type GeoPlace,
+  type PlaceMatch,
+} from '@poozari/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 export interface PickedPlace extends GeoPlace {
-  /** Set when the place came from the list. */
+  /** Set when the place is one of the built-in cities. */
   slug?: string;
 }
 
-function label(p: Place, locale: string) {
-  return `${locale === 'hi' ? p.nameHi : p.name}, ${p.region}`;
-}
+/** Wait this long after the last keystroke before asking the server. */
+const DEBOUNCE_MS = 200;
 
 /**
- * Search-as-you-type city picker, with a fallback to coordinates entered by
- * hand for places that aren't listed. Keyboard: arrows move, Enter picks,
- * Escape closes.
+ * Search-as-you-type place picker. Matching built-in cities show at once;
+ * the server's search (every village in India, towns worldwide) replaces them
+ * as soon as it answers, and the built-in list still works if it can't.
+ * Places that aren't found can be entered as coordinates. Keyboard: arrows
+ * move, Enter picks, Escape closes.
  */
 export function PlacePicker({
   value,
@@ -53,11 +62,45 @@ export function PlacePicker({
     return () => document.removeEventListener('mousedown', onClick);
   }, [open]);
 
-  const results = useMemo(() => searchPlaces(query, 8), [query]);
+  const local = useMemo(() => searchPlaces(query, 8).map(placeMatchFromListed), [query]);
+  const [remote, setRemote] = useState<{ query: string; places: PlaceMatch[] } | null>(null);
+  const [searching, setSearching] = useState(false);
 
-  const choose = (p: Place) => {
-    onChange({ slug: p.slug, name: label(p, locale), lat: p.lat, lng: p.lng, tz: p.tz });
-    setQuery(label(p, locale));
+  useEffect(() => {
+    const q = query.trim();
+    // Don't search for the label of the place already chosen.
+    if (!open || q.length < 2 || q === value?.name) {
+      setSearching(false);
+      return;
+    }
+    let stale = false;
+    setSearching(true);
+    const timer = setTimeout(() => {
+      api
+        .findPlaces(q, 10)
+        .then((places) => {
+          if (!stale) setRemote({ query, places });
+        })
+        .catch(() => {
+          // Keep showing the built-in matches.
+        })
+        .finally(() => {
+          if (!stale) setSearching(false);
+        });
+    }, DEBOUNCE_MS);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [query, open, value?.name]);
+
+  const results = remote && remote.query === query ? remote.places : local;
+  const placeLabel = (p: PlaceMatch) => placeMatchLabel(p, locale);
+
+  const choose = (p: PlaceMatch) => {
+    const name = placeLabel(p);
+    onChange({ slug: p.slug, name, lat: p.lat, lng: p.lng, tz: p.tz });
+    setQuery(name);
     setOpen(false);
   };
 
@@ -94,7 +137,8 @@ export function PlacePicker({
         aria-expanded={open}
         aria-controls={listId}
         aria-autocomplete="list"
-        aria-activedescendant={open && results[active] ? `${listId}-${results[active].slug}` : undefined}
+        aria-activedescendant={open && results[active] ? `${listId}-${results[active].id}` : undefined}
+        aria-busy={searching}
         autoComplete="off"
         placeholder={t('search')}
         value={query}
@@ -130,8 +174,8 @@ export function PlacePicker({
           {results.length ? (
             results.map((p, i) => (
               <li
-                key={p.slug}
-                id={`${listId}-${p.slug}`}
+                key={p.id}
+                id={`${listId}-${p.id}`}
                 role="option"
                 aria-selected={i === active}
                 className={`cursor-pointer px-4 py-2 text-sm ${i === active ? 'bg-accent-soft text-accent' : 'text-foreground'}`}
@@ -141,12 +185,22 @@ export function PlacePicker({
                   choose(p);
                 }}
               >
-                {label(p, locale)}
+                {placeLabel(p)}
               </li>
             ))
+          ) : searching ? (
+            <li className="px-4 py-2 text-sm text-muted-foreground">{t('searching')}</li>
           ) : (
             <li className="px-4 py-2 text-sm text-muted-foreground">{t('noMatch')}</li>
           )}
+          {/* GeoNames data is CC BY 4.0, which asks for this credit. */}
+          <li role="presentation" className="border-t px-4 pb-1 pt-2 text-2xs text-muted-foreground" style={{ borderColor: 'hsl(var(--border) / 0.4)' }}>
+            {t('credit')}{' '}
+            <a href="https://www.geonames.org" target="_blank" rel="noopener noreferrer" className="underline">
+              GeoNames
+            </a>{' '}
+            (CC BY 4.0)
+          </li>
         </ul>
       ) : null}
 

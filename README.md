@@ -45,9 +45,22 @@ pnpm --filter @poozari/api exec prisma migrate deploy   # applies prisma/migrati
 # 3. Seed sample cities, temples, pujas, pandits and the super admin
 pnpm --filter @poozari/api seed
 
-# 4. Run API (:4000) and web (:3000)
+# 4. Optional: load the astrology place search (about 714,000 places, ~1 minute,
+#    ~130 MB in Postgres). Without it the place picker offers ~170 major cities.
+pnpm --filter @poozari/api places:import
+
+# 5. Run API (:4000) and web (:3000)
 pnpm dev
 ```
+
+The place search covers every inhabited place in India (down to villages) and
+towns of 1,000+ people elsewhere, from [GeoNames](https://www.geonames.org)
+(CC BY 4.0; the picker shows the credit). `deploy:server` runs the import
+automatically; it downloads from download.geonames.org only while the table is
+empty, and a failed download does not stop the deploy. To refresh the data, run
+`places:import --force`; to import without internet access, download IN.zip,
+cities1000.zip, admin1CodesASCII.txt, admin2Codes.txt and countryInfo.txt from
+https://download.geonames.org/export/dump/ and pass `--dir <folder>`.
 
 ### Default logins after seeding
 - Super Admin: `admin@poozari.com` / `admin12345` → `/admin/login`

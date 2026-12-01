@@ -10,7 +10,7 @@ import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 
-export type RateBucket = 'compute' | 'lookup';
+export type RateBucket = 'compute' | 'lookup' | 'search';
 const RATE_BUCKET_KEY = 'astrologyRateBucket';
 
 /**
@@ -21,6 +21,8 @@ const RATE_BUCKET_KEY = 'astrologyRateBucket';
  * - compute: kundli, charts and matching (birth data is rarely repeated, so
  *   most calls reach the provider). Default 30 a minute.
  * - lookup: panchang and rashifal (mostly served from cache). Default 120.
+ * - search: the place picker, one call per pause in typing, answered from our
+ *   own database. Default 300.
  */
 export const RateLimit = (bucket: RateBucket) => SetMetadata(RATE_BUCKET_KEY, bucket);
 
@@ -40,6 +42,7 @@ export class AstrologyRateLimitGuard implements CanActivate {
     this.limits = {
       compute: Number(config.get('ASTROLOGY_COMPUTE_PER_MINUTE') ?? 30),
       lookup: Number(config.get('ASTROLOGY_LOOKUP_PER_MINUTE') ?? 120),
+      search: Number(config.get('ASTROLOGY_SEARCH_PER_MINUTE') ?? 300),
     };
   }
 

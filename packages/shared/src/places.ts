@@ -261,3 +261,61 @@ export function searchPlaces(query: string, limit = 8): Place[] {
 export function placeLabel(p: Place, lang: 'en' | 'hi' = 'en'): string {
   return `${lang === 'hi' ? p.nameHi : p.name}, ${p.region}`;
 }
+
+/** Lower-case ASCII without accents or extra spaces, as typed into a search box. */
+export function placeSearchKey(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * One result of the place search (`GET /astrology/places`): a GeoNames place,
+ * or one of the built-in cities above when the full list isn't loaded.
+ */
+export interface PlaceMatch {
+  /** "gn:<GeoNames id>" or the built-in city's slug. */
+  id: string;
+  /** Set only for built-in cities, which the panchang can link to by slug. */
+  slug?: string;
+  name: string;
+  nameHi: string;
+  district: string;
+  state: string;
+  country: string;
+  countryCode: string;
+  lat: number;
+  lng: number;
+  tz: string;
+}
+
+export function placeMatchFromListed(p: Place): PlaceMatch {
+  const india = p.country === IN;
+  return {
+    id: p.slug,
+    slug: p.slug,
+    name: p.name,
+    nameHi: p.nameHi,
+    district: '',
+    state: india ? p.region : '',
+    country: p.country,
+    countryCode: india ? 'IN' : '',
+    lat: p.lat,
+    lng: p.lng,
+    tz: p.tz,
+  };
+}
+
+/** "Sakaldiha, Chandauli, Uttar Pradesh" in India; "Leicester, England, United Kingdom" elsewhere. */
+export function placeMatchLabel(p: PlaceMatch, lang: string = 'en'): string {
+  const name = lang === 'hi' && p.nameHi ? p.nameHi : p.name;
+  const parts = [name];
+  if (p.district && p.district !== p.name) parts.push(p.district);
+  if (p.state && p.state !== p.name) parts.push(p.state);
+  if (p.countryCode !== 'IN' && p.country) parts.push(p.country);
+  return parts.join(', ');
+}

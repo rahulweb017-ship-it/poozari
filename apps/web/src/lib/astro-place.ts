@@ -5,7 +5,8 @@ type Search = Record<string, string | undefined>;
 
 /**
  * The place a panchang page is for, from its query string: a listed city
- * (?place=slug), coordinates (?lat=&lng=&tz=), or the default city.
+ * (?place=slug), coordinates (?lat=&lng=&tz=, with an optional &name= to show
+ * instead of the numbers), or the default city.
  */
 export function placeFromSearch(search: Search, locale: string): { place: PickedPlace; api: { place?: string; lat?: number; lng?: number; tz?: string } } {
   const listed = findPlace(search.place);
@@ -26,7 +27,7 @@ export function placeFromSearch(search: Search, locale: string): { place: Picked
   const tz = search.tz ?? '';
   if (search.lat && search.lng && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && isValidTimeZone(tz)) {
     return {
-      place: { name: `${lat.toFixed(2)}, ${lng.toFixed(2)}`, lat, lng, tz },
+      place: { name: placeName(search.name) ?? `${lat.toFixed(2)}, ${lng.toFixed(2)}`, lat, lng, tz },
       api: { lat, lng, tz },
     };
   }
@@ -37,9 +38,15 @@ export function placeFromSearch(search: Search, locale: string): { place: Picked
   };
 }
 
+/** A display name from the URL: plain text, trimmed and capped. */
+function placeName(raw: string | undefined): string | undefined {
+  const name = raw?.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 120);
+  return name || undefined;
+}
+
 /** Query string that keeps the current place, for links between views. */
 export function placeQuery(place: PickedPlace): string {
   return place.slug
     ? `place=${encodeURIComponent(place.slug)}`
-    : `lat=${place.lat}&lng=${place.lng}&tz=${encodeURIComponent(place.tz)}`;
+    : `lat=${place.lat}&lng=${place.lng}&tz=${encodeURIComponent(place.tz)}&name=${encodeURIComponent(place.name)}`;
 }

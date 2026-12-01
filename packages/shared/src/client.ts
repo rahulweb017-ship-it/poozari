@@ -17,6 +17,7 @@ import type {
   RashifalDay,
 } from './astrology-types';
 import type { KundliChartRequest, KundliProfileInput, UpdateKundliProfileInput } from './astrology-validation';
+import type { PlaceMatch } from './places';
 import type { BulkImportInput, BulkImportResult } from './csv';
 import type {
   BlogPost,
@@ -797,6 +798,10 @@ export class PoozariClient {
   }
   kundliChart(input: Partial<KundliChartRequest> & { birth: BirthInput }) {
     return this.post<KundliChart>('/astrology/kundli/chart', input);
+  }
+  /** Places for the place picker, biggest first. */
+  findPlaces(q: string, limit = 10) {
+    return this.get<PlaceMatch[]>(`/astrology/places${toQuery({ q, limit: String(limit) })}`);
   }
   kundliMatch(girl: BirthInput, boy: BirthInput, lang: AstroLang = 'en') {
     return this.post<KundliMatch>('/astrology/match', { girl, boy, lang });
