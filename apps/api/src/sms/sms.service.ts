@@ -11,9 +11,16 @@ import { ConfigService } from '@nestjs/config';
  *   SMS_PROVIDER=fast2sms   FAST2SMS_API_KEY
  *   SMS_PROVIDER=msg91      MSG91_AUTH_KEY, MSG91_TEMPLATE_ID, [MSG91_SENDER_ID]
  *   SMS_PROVIDER=twilio     TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM
+ *   SMS_PROVIDER=gateway    SMS_GATEWAY_URL, SMS_GATEWAY_USERNAME, SMS_GATEWAY_PASSWORD,
+ *                           SMS_GATEWAY_SENDER_ID, SMS_GATEWAY_DLT_CONTENT_ID,
+ *                           [SMS_GATEWAY_DLT_PEID], [SMS_GATEWAY_OTP_TEXT]
  *   SMS_PROVIDER=log        writes the code to the server log (local only)
  */
-export type SmsProvider = 'fast2sms' | 'msg91' | 'twilio' | 'log';
+export type SmsProvider = 'fast2sms' | 'msg91' | 'twilio' | 'gateway' | 'log';
+
+/** Default OTP text. Must match the DLT-registered template word for word. */
+const DEFAULT_GATEWAY_OTP_TEXT =
+  '{otp} is your poozari.com verification code. It expires in 5 minutes. Do not share it with anyone.';
 
 const FAST2SMS_URL = 'https://www.fast2sms.com/dev/bulkV2';
 const MSG91_URL = 'https://control.msg91.com/api/v5/flow/';
@@ -28,7 +35,12 @@ export class SmsService {
 
   get provider(): SmsProvider {
     const configured = (this.config.get<string>('SMS_PROVIDER') ?? '').toLowerCase();
-    if (configured === 'msg91' || configured === 'twilio' || configured === 'log') {
+    if (
+      configured === 'msg91' ||
+      configured === 'twilio' ||
+      configured === 'gateway' ||
+      configured === 'log'
+    ) {
       return configured;
     }
     if (configured === 'fast2sms') return 'fast2sms';
@@ -36,6 +48,7 @@ export class SmsService {
     if (this.config.get<string>('FAST2SMS_API_KEY')) return 'fast2sms';
     if (this.config.get<string>('MSG91_AUTH_KEY')) return 'msg91';
     if (this.config.get<string>('TWILIO_ACCOUNT_SID')) return 'twilio';
+    if (this.config.get<string>('SMS_GATEWAY_USERNAME')) return 'gateway';
     return 'log';
   }
 
@@ -54,6 +67,14 @@ export class SmsService {
             this.config.get<string>('TWILIO_AUTH_TOKEN') &&
             this.config.get<string>('TWILIO_FROM'),
         );
+      case 'gateway':
+        return [
+          'SMS_GATEWAY_URL',
+          'SMS_GATEWAY_USERNAME',
+          'SMS_GATEWAY_PASSWORD',
+          'SMS_GATEWAY_SENDER_ID',
+          'SMS_GATEWAY_DLT_CONTENT_ID',
+        ].every((key) => Boolean(this.config.get<string>(key)));
       case 'log':
         return true;
     }
@@ -84,6 +105,8 @@ export class SmsService {
         return this.sendViaMsg91(phone, code);
       case 'twilio':
         return this.sendViaTwilio(phone, code);
+      case 'gateway':
+        return this.sendViaGateway(phone, code);
       case 'log':
         // Local development without credentials. Never reached in production
         // unless SMS_PROVIDER is explicitly set to "log".
@@ -170,6 +193,54 @@ export class SmsService {
     if (!response.ok) {
       this.fail('Twilio', response.status, await response.json().catch(() => null));
     }
+  }
+
+  /**
+   * DLT HTTP SMS gateway, JSON method (`POST /fe/api/v1/message`).
+   *
+   * Uses Basic auth rather than the GET form's `?username=&password=` so the
+   * password never ends up in URLs or proxy logs. The text must match the
+   * DLT template registered under `SMS_GATEWAY_DLT_CONTENT_ID` exactly.
+   */
+  private async sendViaGateway(phone: string, code: string): Promise<void> {
+    const base = (this.config.get<string>('SMS_GATEWAY_URL') as string).replace(/\/+$/, '');
+    const username = this.config.get<string>('SMS_GATEWAY_USERNAME') as string;
+    const password = this.config.get<string>('SMS_GATEWAY_PASSWORD') as string;
+    const peid = this.config.get<string>('SMS_GATEWAY_DLT_PEID');
+    const text = (this.config.get<string>('SMS_GATEWAY_OTP_TEXT') || DEFAULT_GATEWAY_OTP_TEXT)
+      .replace(/\\n/g, '\n')
+      .replace('{otp}', code);
+
+    const response = await fetch(`${base}/fe/api/v1/message`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`,
+        'Content-Type': 'application/json',
+        accept: 'application/json',
+      },
+      body: JSON.stringify({
+        extra: {
+          dltContentId: this.config.get<string>('SMS_GATEWAY_DLT_CONTENT_ID'),
+          ...(peid ? { dltPrincipalEntityId: peid } : {}),
+        },
+        message: { recipient: `91${this.toLocalNumber(phone)}`, text },
+        sender: this.config.get<string>('SMS_GATEWAY_SENDER_ID'),
+        unicode: false,
+      }),
+    });
+
+    // Success: {"transactionId":…,"state":"SUBMIT_ACCEPTED",…}. Errors carry a
+    // statusCode such as 2051 (unknown sender), 2070 (auth), 2054 (bad number),
+    // 6001 (no balance) or 7001 (missing DLT content id).
+    const body = (await response.json().catch(() => null)) as {
+      state?: string;
+      statusCode?: number;
+      transactionId?: number;
+    } | null;
+    if (!response.ok || body?.state !== 'SUBMIT_ACCEPTED') {
+      this.fail('SMS gateway', response.status, body);
+    }
+    this.logger.log(`SMS gateway accepted OTP, transactionId=${body?.transactionId}`);
   }
 
   /** Log the provider's own error, but never leak it to the caller. */
