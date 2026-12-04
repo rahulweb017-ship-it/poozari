@@ -34,6 +34,9 @@ const devanagariFont = Noto_Sans_Devanagari({
   variable: '--font-devanagari',
 });
 
+/** Google Ads tag ID for gtag.js. */
+const GOOGLE_TAG_ID = 'AW-18512449566';
+
 type LocaleParams = { locale: string };
 
 /** Pre-render one shell per language. */
@@ -114,6 +117,16 @@ export default async function LocaleLayout({
     >
       <head>
         <meta name="theme-color" content="#faf6f0" />
+        {/* Google tag (gtag.js), Google Ads. Plain tags so it sits in <head> as Google asks. */}
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_TAG_ID}`} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${GOOGLE_TAG_ID}');`,
+          }}
+        />
       </head>
       <body className="min-h-screen bg-transparent antialiased">
         <NextIntlClientProvider locale={locale} messages={clientMessages}>
