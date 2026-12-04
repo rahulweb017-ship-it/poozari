@@ -38,10 +38,16 @@ export const requestOtpSchema = z
   .refine(hasExactlyOneTarget, oneTargetMessage);
 export type RequestOtpInput = z.infer<typeof requestOtpSchema>;
 
+/** Digits in a login OTP. The SMS template and both apps' code inputs follow it. */
+export const OTP_LENGTH = 4;
+
 export const verifyOtpSchema = z
   .object({
     ...otpTargetShape,
-    code: z.string().length(6, 'OTP must be 6 digits'),
+    code: z
+      .string()
+      .length(OTP_LENGTH, `OTP must be ${OTP_LENGTH} digits`)
+      .regex(/^[0-9]+$/, 'OTP must be digits only'),
     name: z.string().trim().min(2).max(80).optional(),
   })
   .refine(hasExactlyOneTarget, oneTargetMessage);

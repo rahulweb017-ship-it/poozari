@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { UserRole, type AuthResponse } from '@poozari/shared';
+import { OTP_LENGTH, UserRole, type AuthResponse } from '@poozari/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -124,7 +124,7 @@ export default function LoginScreen() {
       <AuthShell title={t('auth.otp.title')} subtitle={t('auth.otp.sentTo', { target: identifier })} footer={footer}>
         <ErrorBox message={error} />
         {devCode ? <Notice tone="info" message={t('auth.otp.devMode', { code: devCode })} /> : null}
-        <OtpInput value={code} onChange={setCode} />
+        <OtpInput value={code} onChange={setCode} length={OTP_LENGTH} />
         <Input
           label={t('auth.otp.nameLabel')}
           icon="person-outline"
@@ -132,7 +132,7 @@ export default function LoginScreen() {
           value={name}
           onChangeText={setName}
         />
-        <Button title={t('auth.otp.verify')} loading={loading} disabled={code.length < 6} onPress={verifyOtp} />
+        <Button title={t('auth.otp.verify')} loading={loading} disabled={code.length < OTP_LENGTH} onPress={verifyOtp} />
         <View style={styles.codeActions}>
           <Pressable onPress={reset} hitSlop={8} style={styles.inline}>
             <Ionicons name="create-outline" size={16} color={colors.accent} />

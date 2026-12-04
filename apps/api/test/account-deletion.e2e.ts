@@ -172,11 +172,11 @@ test('signing up again with the same email creates a new, empty account', async 
     data: {
       identifier: c.email,
       channel: 'EMAIL',
-      codeHash: await bcrypt.hash('123456', 4),
+      codeHash: await bcrypt.hash('1234', 4),
       expiresAt: new Date(Date.now() + 60_000),
     },
   });
-  const res = await call('POST', '/auth/otp/verify', { body: { email: c.email, code: '123456', name: 'Back Again' } });
+  const res = await call('POST', '/auth/otp/verify', { body: { email: c.email, code: '1234', name: 'Back Again' } });
   assert.equal(res.status, 201);
   customers.push(res.body.user.id);
   assert.notEqual(res.body.user.id, c.user.id);

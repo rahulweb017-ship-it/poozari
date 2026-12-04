@@ -872,8 +872,8 @@
       "quickVerify": "Quick verification"
     },
     "devMode": "Dev mode — nothing was sent. Code:",
-    "codeSent": "We sent a 6-digit code to <strong>{target}</strong>.",
-    "otpLabel": "Enter 6-digit OTP",
+    "codeSent": "We sent a 4-digit code to <strong>{target}</strong>.",
+    "otpLabel": "Enter 4-digit OTP",
     "verifying": "Verifying…",
     "verify": "Verify & Continue",
     "resendIn": "Resend code in {seconds}s",

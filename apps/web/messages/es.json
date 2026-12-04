@@ -661,8 +661,8 @@
       "quickVerify": "Verificación rápida"
     },
     "devMode": "Modo dev — no se envió nada. Código:",
-    "codeSent": "Enviamos un código de 6 dígitos a <strong>{target}</strong>.",
-    "otpLabel": "Introduce el código de 6 dígitos",
+    "codeSent": "Enviamos un código de 4 dígitos a <strong>{target}</strong>.",
+    "otpLabel": "Introduce el código de 4 dígitos",
     "verifying": "Verificando…",
     "verify": "Verificar y continuar",
     "resendIn": "Reenviar código en {seconds} s",

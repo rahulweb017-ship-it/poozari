@@ -21,7 +21,8 @@ import type {
   UpdateCustomerProfileInput,
   VerifyOtpInput,
 } from '@poozari/shared';
-import { UserRole } from '@poozari/shared';
+import { OTP_LENGTH, UserRole } from '@poozari/shared';
+import { randomInt } from 'crypto';
 import {
   BookingStatus,
   ChadhavaStatus,
@@ -187,7 +188,8 @@ export class AuthService {
       );
     }
 
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    // A fresh random code every time, from a cryptographic source.
+    const code = randomInt(0, 10 ** OTP_LENGTH).toString().padStart(OTP_LENGTH, '0');
     const codeHash = await bcrypt.hash(code, 8);
 
     // Retire any code still outstanding, so only the newest one can be used.
@@ -241,7 +243,7 @@ export class AuthService {
     if (!otp) {
       throw new UnauthorizedException('Invalid or expired OTP');
     }
-    // Six digits is guessable, so a code is burnt after a handful of misses.
+    // A short code is guessable, so it is burnt after a handful of misses.
     if (otp.attempts >= OTP_MAX_ATTEMPTS) {
       await this.prisma.otpCode.update({
         where: { id: otp.id },

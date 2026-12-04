@@ -26,7 +26,7 @@ export default defineMessages({
     },
     otp: {
       title: "Verify it's you",
-      sentTo: 'Enter the 6-digit code sent to {target}',
+      sentTo: 'Enter the 4-digit code sent to {target}',
       devMode: 'Test mode code: {code}',
       nameLabel: 'Your name',
       namePlaceholder: 'Needed only for new accounts',
@@ -83,7 +83,7 @@ export default defineMessages({
     },
     otp: {
       title: 'अपनी पहचान सत्यापित करें',
-      sentTo: '{target} पर भेजा गया 6 अंकों का कोड दर्ज करें',
+      sentTo: '{target} पर भेजा गया 4 अंकों का कोड दर्ज करें',
       devMode: 'टेस्ट मोड कोड: {code}',
       nameLabel: 'आपका नाम',
       namePlaceholder: 'केवल नए खाते के लिए आवश्यक',

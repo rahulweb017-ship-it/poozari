@@ -20,7 +20,7 @@ export type SmsProvider = 'fast2sms' | 'msg91' | 'twilio' | 'gateway' | 'log';
 
 /** Default OTP text. Must match the DLT-registered template word for word. */
 const DEFAULT_GATEWAY_OTP_TEXT =
-  '{otp} is your poozari.com verification code. It expires in 5 minutes. Do not share it with anyone.';
+  'Your Poozari verification OTP is {otp} . Valid for 5 minutes. Do not share this OTP with anyone. By APPYSEA INTERNATIONAL';
 
 const FAST2SMS_URL = 'https://www.fast2sms.com/dev/bulkV2';
 const MSG91_URL = 'https://control.msg91.com/api/v5/flow/';
@@ -89,7 +89,7 @@ export class SmsService {
     return digits;
   }
 
-  /** Send a 6-digit login OTP. Throws if the provider rejects it. */
+  /** Send a login OTP. Throws if the provider rejects it. */
   async sendOtp(phone: string, code: string): Promise<void> {
     const provider = this.provider;
     if (!this.isConfigured) {
@@ -196,37 +196,33 @@ export class SmsService {
   }
 
   /**
-   * DLT HTTP SMS gateway, JSON method (`POST /fe/api/v1/message`).
+   * DLT HTTP SMS gateway (VISPL / SmartPing), `GET /fe/api/v1/send`.
    *
-   * Uses Basic auth rather than the GET form's `?username=&password=` so the
-   * password never ends up in URLs or proxy logs. The text must match the
-   * DLT template registered under `SMS_GATEWAY_DLT_CONTENT_ID` exactly.
+   * This is the form the gateway delivered in testing: a 10-digit `to` with
+   * no country code. The credentials travel in the query string, as the API
+   * requires, so this URL must never be logged. The text must match the DLT
+   * template registered under `SMS_GATEWAY_DLT_CONTENT_ID` exactly.
    */
   private async sendViaGateway(phone: string, code: string): Promise<void> {
     const base = (this.config.get<string>('SMS_GATEWAY_URL') as string).replace(/\/+$/, '');
-    const username = this.config.get<string>('SMS_GATEWAY_USERNAME') as string;
-    const password = this.config.get<string>('SMS_GATEWAY_PASSWORD') as string;
     const peid = this.config.get<string>('SMS_GATEWAY_DLT_PEID');
     const text = (this.config.get<string>('SMS_GATEWAY_OTP_TEXT') || DEFAULT_GATEWAY_OTP_TEXT)
       .replace(/\\n/g, '\n')
       .replace('{otp}', code);
 
-    const response = await fetch(`${base}/fe/api/v1/message`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`,
-        'Content-Type': 'application/json',
-        accept: 'application/json',
-      },
-      body: JSON.stringify({
-        extra: {
-          dltContentId: this.config.get<string>('SMS_GATEWAY_DLT_CONTENT_ID'),
-          ...(peid ? { dltPrincipalEntityId: peid } : {}),
-        },
-        message: { recipient: `91${this.toLocalNumber(phone)}`, text },
-        sender: this.config.get<string>('SMS_GATEWAY_SENDER_ID'),
-        unicode: false,
-      }),
+    const params = new URLSearchParams({
+      username: this.config.get<string>('SMS_GATEWAY_USERNAME') as string,
+      password: this.config.get<string>('SMS_GATEWAY_PASSWORD') as string,
+      unicode: 'false',
+      from: this.config.get<string>('SMS_GATEWAY_SENDER_ID') as string,
+      to: this.toLocalNumber(phone),
+      text,
+      dltContentId: this.config.get<string>('SMS_GATEWAY_DLT_CONTENT_ID') as string,
+    });
+    if (peid) params.set('dltPrincipalEntityId', peid);
+
+    const response = await fetch(`${base}/fe/api/v1/send?${params.toString()}`, {
+      headers: { accept: 'application/json' },
     });
 
     // Success: {"transactionId":…,"state":"SUBMIT_ACCEPTED",…}. Errors carry a

@@ -661,8 +661,8 @@
       "quickVerify": "Vérification rapide"
     },
     "devMode": "Mode dev — rien n'a été envoyé. Code :",
-    "codeSent": "Nous avons envoyé un code à 6 chiffres à <strong>{target}</strong>.",
-    "otpLabel": "Saisissez le code à 6 chiffres",
+    "codeSent": "Nous avons envoyé un code à 4 chiffres à <strong>{target}</strong>.",
+    "otpLabel": "Saisissez le code à 4 chiffres",
     "verifying": "Vérification…",
     "verify": "Vérifier et continuer",
     "resendIn": "Renvoyer le code dans {seconds} s",

@@ -872,8 +872,8 @@
       "quickVerify": "त्वरित सत्यापन"
     },
     "devMode": "डेव मोड — कुछ भी नहीं भेजा गया। कोड:",
-    "codeSent": "हमने <strong>{target}</strong> पर 6 अंकों का कोड भेजा है।",
-    "otpLabel": "6 अंकों का OTP दर्ज करें",
+    "codeSent": "हमने <strong>{target}</strong> पर 4 अंकों का कोड भेजा है।",
+    "otpLabel": "4 अंकों का OTP दर्ज करें",
     "verifying": "सत्यापित हो रहा है…",
     "verify": "सत्यापित करें और आगे बढ़ें",
     "resendIn": "{seconds} सेकंड में कोड दोबारा भेजें",

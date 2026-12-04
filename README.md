@@ -476,7 +476,7 @@ named from the optional Name field or `Devotee`. This is why `/login` is headed
   seconds, at most 5 an hour. A number and an address are counted separately.
   The login screen counts the resend button down to match.
 - Issuing a new code retires any outstanding one, so only the newest works.
-- A code is burnt after 5 wrong guesses — six digits is otherwise guessable.
+- A code is burnt after 5 wrong guesses — a 4-digit code is otherwise guessable.
 - If delivery fails, the stored code is retired immediately rather than left to
   count against the hourly limit.
 - An emailed code is refused for a **staff** address: `admin@poozari.com` and

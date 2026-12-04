@@ -4,6 +4,7 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/client';
 import { useAuth } from '@/lib/auth';
 import { useSearchParams } from 'next/navigation';
+import { OTP_LENGTH } from '@poozari/shared';
 import { useTranslations } from 'next-intl';
 import { Suspense, useEffect, useState } from 'react';
 
@@ -281,16 +282,16 @@ function LoginInner() {
                 className="input text-center text-lg tracking-[0.4em]"
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                placeholder="• • • • • •"
+                placeholder={Array(OTP_LENGTH).fill('•').join(' ')}
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                maxLength={6}
+                maxLength={OTP_LENGTH}
               />
             </div>
             <button
               className="btn-primary w-full text-2xs uppercase tracking-widest"
               onClick={verifyOtp}
-              disabled={loading || code.length !== 6}
+              disabled={loading || code.length !== OTP_LENGTH}
             >
               {loading ? t('verifying') : t('verify')}
             </button>
