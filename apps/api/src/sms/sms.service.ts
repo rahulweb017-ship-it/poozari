@@ -1,4 +1,4 @@
-import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
+import { HttpException, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 /**
@@ -98,20 +98,31 @@ export class SmsService {
       );
     }
 
-    switch (provider) {
-      case 'fast2sms':
-        return this.sendViaFast2Sms(phone, code);
-      case 'msg91':
-        return this.sendViaMsg91(phone, code);
-      case 'twilio':
-        return this.sendViaTwilio(phone, code);
-      case 'gateway':
-        return this.sendViaGateway(phone, code);
-      case 'log':
-        // Local development without credentials. Never reached in production
-        // unless SMS_PROVIDER is explicitly set to "log".
-        this.logger.warn(`[SMS:log] OTP for ${phone} is ${code}`);
-        return;
+    try {
+      switch (provider) {
+        case 'fast2sms':
+          return await this.sendViaFast2Sms(phone, code);
+        case 'msg91':
+          return await this.sendViaMsg91(phone, code);
+        case 'twilio':
+          return await this.sendViaTwilio(phone, code);
+        case 'gateway':
+          return await this.sendViaGateway(phone, code);
+        case 'log':
+          // Local development without credentials. Never reached in production
+          // unless SMS_PROVIDER is explicitly set to "log".
+          this.logger.warn(`[SMS:log] OTP for ${phone} is ${code}`);
+          return;
+      }
+    } catch (error) {
+      if (error instanceof HttpException) throw error;
+      // fetch() rejects on DNS failures, refused connections and timeouts,
+      // before the provider has answered at all.
+      const cause = (error as { cause?: { code?: string; message?: string } })?.cause;
+      this.logger.error(
+        `${provider} OTP send could not reach the provider: ${cause?.code ?? cause?.message ?? (error as Error)?.message ?? error}`,
+      );
+      throw new ServiceUnavailableException('Could not send the OTP SMS. Please try again.');
     }
   }
 
