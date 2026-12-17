@@ -117,6 +117,7 @@ export default async function LocaleLayout({
     >
       <head>
         <meta name="theme-color" content="#faf6f0" />
+        <meta name="google-site-verification" content="zE7IqJ-7d6ww5fTx-6YRKThfjXoxHgMocvqcasy37rg" />
         {/* Google tag (gtag.js), Google Ads. Plain tags so it sits in <head> as Google asks. */}
         <script async src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_TAG_ID}`} />
         <script
