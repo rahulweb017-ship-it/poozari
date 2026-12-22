@@ -37,6 +37,9 @@ const devanagariFont = Noto_Sans_Devanagari({
 /** Google Ads tag ID for gtag.js. */
 const GOOGLE_TAG_ID = 'AW-18512449566';
 
+/** Google Tag Manager container ID. */
+const GTM_ID = 'GTM-NNSQ4RTQ';
+
 type LocaleParams = { locale: string };
 
 /** Pre-render one shell per language. */
@@ -128,6 +131,14 @@ gtag('js', new Date());
 gtag('config', '${GOOGLE_TAG_ID}');`,
           }}
         />
+        {/* Google Tag Manager. gtm.start is what GTM's page-view triggers listen for. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
+window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});`,
+          }}
+        />
+        <script async src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} />
       </head>
       <body className="min-h-screen bg-transparent antialiased">
         <NextIntlClientProvider locale={locale} messages={clientMessages}>
