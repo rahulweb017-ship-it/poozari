@@ -52,7 +52,8 @@
     "faq": "FAQ",
     "enquiry": "Demande de puja",
     "panditLogin": "Connexion pandit",
-    "userLogin": "Connexion utilisateur"
+    "userLogin": "Connexion utilisateur",
+    "deleteAccount": "Supprimer le compte"
   },
   "common": {
     "from": "À partir de",

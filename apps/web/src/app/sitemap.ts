@@ -39,6 +39,7 @@ const STATIC_PATHS = [
   '/terms-and-conditions',
   '/cancellation-and-refund',
   '/shipping-policy',
+  '/delete-account',
 ];
 
 /** English keeps the bare URL; other languages are prefixed (localePrefix: 'as-needed'). */

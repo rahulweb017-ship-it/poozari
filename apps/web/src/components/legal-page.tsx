@@ -1,8 +1,9 @@
 import { PageHeader } from '@/components/page-header';
+import { Link } from '@/i18n/navigation';
 import { getTranslations } from 'next-intl/server';
 
-/** The four policy pages share this shape; only the namespace differs. */
-export type LegalKey = 'privacy' | 'terms' | 'refund' | 'shipping';
+/** The policy pages share this shape; only the namespace differs. */
+export type LegalKey = 'privacy' | 'terms' | 'refund' | 'shipping' | 'delete';
 
 interface Section {
   heading: string;
@@ -10,17 +11,23 @@ interface Section {
 }
 
 /**
- * The date the policy copy was last revised. Bumping this by hand — rather
+ * The date each page's copy was last revised. Bumping this by hand — rather
  * than printing today's date — keeps the page honest about when the terms
  * actually changed.
  */
-export const POLICY_REVISED = '2026-09-01';
+export const POLICY_REVISED: Record<LegalKey, string> = {
+  privacy: '2026-12-23',
+  terms: '2026-09-01',
+  refund: '2026-09-01',
+  shipping: '2026-09-01',
+  delete: '2026-12-23',
+};
 
 export async function LegalPage({ page }: { page: LegalKey }) {
   const t = await getTranslations(`legal.${page}`);
   const shared = await getTranslations('legal');
   const sections = t.raw('sections') as Section[] | undefined;
-  const revised = new Date(POLICY_REVISED);
+  const revised = new Date(POLICY_REVISED[page]);
 
   return (
     <div>
@@ -58,6 +65,12 @@ export async function LegalPage({ page }: { page: LegalKey }) {
                 </li>
               ))}
             </ol>
+          ) : null}
+
+          {page === 'delete' ? (
+            <Link href="/contact" className="btn-outline mt-10 inline-flex">
+              {t('contact')}
+            </Link>
           ) : null}
         </div>
       </section>
