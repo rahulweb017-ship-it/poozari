@@ -38,6 +38,7 @@ const LEGAL = [
   { href: '/terms-and-conditions', key: 'terms' },
   { href: '/cancellation-and-refund', key: 'refund' },
   { href: '/shipping-policy', key: 'shipping' },
+  { href: '/delete-account', key: 'deleteAccount' },
 ] as const;
 
 const PARTNERS = [

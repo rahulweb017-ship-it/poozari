@@ -61,7 +61,8 @@
     "kundli": "Free kundli",
     "matching": "Kundli matching",
     "rashifal": "Daily rashifal",
-    "festivals": "Festival calendar"
+    "festivals": "Festival calendar",
+    "deleteAccount": "Delete account"
   },
   "common": {
     "from": "From",
@@ -280,16 +281,20 @@
           "body": "The recording of your puja is stored so that you can watch it from your account. It is linked to your booking and is not published publicly by us. If you want it deleted, ask us and we will remove it."
         },
         {
+          "heading": "The Poozari app",
+          "body": "The app asks for access to your phone only when a feature needs it. Pandits use the camera, microphone and photo library to record or choose the puja video for the devotee who booked it. If you allow notifications, we store a device token so we can send booking updates; Expo and your phone’s notification service deliver them. If you save a kundli, we store the name, birth date, birth time and birth place you enter."
+        },
+        {
           "heading": "How long we keep it",
           "body": "Booking, payment and invoice records are kept as long as Indian tax and accounting rules require. Your account details are kept while your account is open. Login OTPs expire within minutes and are stored only as a hash."
         },
         {
           "heading": "Your choices",
-          "body": "You can see and correct your details from your profile at any time. Write to us to request a copy of your data, correct something we hold, or close your account and delete what is not required by law. You can opt out of promotional messages without affecting booking updates."
+          "body": "You can see and correct your details from your profile at any time. You can delete your customer account in the app under Account, or by following the steps on our Delete account page. Write to us to request a copy of your data or correct something we hold. You can opt out of promotional messages without affecting booking updates."
         },
         {
           "heading": "Cookies",
-          "body": "We use cookies for the things the site cannot work without: keeping you logged in, remembering your language and your display currency. We do not use them to track you across other websites."
+          "body": "We use cookies to keep you logged in and to remember your language and display currency. We also load Google Tag Manager and the Google Ads tag on this website, which may set cookies and send Google information about your visit so that we can measure our advertising. You can block or clear cookies in your browser settings."
         },
         {
           "heading": "Security",
@@ -447,6 +452,34 @@
         {
           "heading": "Undelivered parcels",
           "body": "If a courier cannot reach you after reasonable attempts, the parcel comes back to us and we will contact you to arrange redelivery. A second delivery charge may apply where the address given was wrong."
+        }
+      ]
+    },
+    "delete": {
+      "eyebrow": "Legal",
+      "title": "Delete your account",
+      "lead": "How to delete your Poozari account from the app or by writing to us, and what happens to your data.",
+      "contact": "Contact us to delete your account",
+      "sections": [
+        {
+          "heading": "Delete it in the app",
+          "body": "Sign in to the Poozari app, open Account, tap Delete account and confirm. Your account is deleted straight away and this cannot be undone."
+        },
+        {
+          "heading": "Ask us to delete it",
+          "body": "If you do not have the app, write to us through our Contact page with the mobile number or email address on your account and say that you want it deleted. We will confirm that the account is yours before deleting it. Pandits should also use this route."
+        },
+        {
+          "heading": "What is deleted",
+          "body": "Your profile, sankalp details, pooja videos, saved kundlis and notification device tokens are removed. Unpaid bookings and orders are cancelled."
+        },
+        {
+          "heading": "What we keep",
+          "body": "We keep records of past payments, bookings and orders for as long as Indian tax and accounting rules require. For customer accounts, your name and contact details are removed from them; only the state in the address stays on store orders."
+        },
+        {
+          "heading": "If something is still in progress",
+          "body": "An account with a paid booking, order or live darshan in progress can be deleted once it is complete. Contact us if you need help before then."
         }
       ]
     }

@@ -52,7 +52,8 @@
     "faq": "Preguntas frecuentes",
     "enquiry": "Consulta de puja",
     "panditLogin": "Acceso pandit",
-    "userLogin": "Acceso de usuario"
+    "userLogin": "Acceso de usuario",
+    "deleteAccount": "Eliminar cuenta"
   },
   "common": {
     "from": "Desde",
