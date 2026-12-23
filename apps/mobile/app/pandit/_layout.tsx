@@ -34,6 +34,10 @@ export default function PanditTabs() {
         options={{ title: t('pandit.tabs.bookingsTitle'), tabBarLabel: t('pandit.tabs.bookings'), tabBarIcon: ({ focused }) => <TabIcon icon="clipboard" focused={focused} /> }}
       />
       <Tabs.Screen
+        name="live"
+        options={{ title: t('pandit.tabs.liveTitle'), tabBarLabel: t('pandit.tabs.live'), tabBarIcon: ({ focused }) => <TabIcon icon="radio" focused={focused} /> }}
+      />
+      <Tabs.Screen
         name="earnings"
         options={{ title: t('pandit.tabs.earnings'), tabBarIcon: ({ focused }) => <TabIcon icon="wallet" focused={focused} /> }}
       />

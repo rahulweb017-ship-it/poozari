@@ -1,7 +1,7 @@
 import type { PanditProfile } from '@poozari/shared';
 import * as Haptics from 'expo-haptics';
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Alert, Linking, StyleSheet, Switch, Text, View } from 'react-native';
 import {
   Avatar,
@@ -30,12 +30,18 @@ export default function PanditProfileScreen() {
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    api
-      .panditProfile()
-      .then(setProfile)
-      .catch((e) => setError(errorMessage(e, t('pandit.profile.loadFailed'))));
-  }, []);
+  // Reload on focus so changes made on the edit screen show on return.
+  useFocusEffect(
+    useCallback(() => {
+      api
+        .panditProfile()
+        .then((p) => {
+          setProfile(p);
+          setError('');
+        })
+        .catch((e) => setError(errorMessage(e, t('pandit.profile.loadFailed'))));
+    }, []),
+  );
 
   async function toggle(isAvailable: boolean) {
     if (!profile) return;
@@ -162,12 +168,16 @@ export default function PanditProfileScreen() {
                   </View>
                 </View>
               ) : null}
-              <View style={styles.hint}>
-                <Ionicons name="information-circle-outline" size={16} color={colors.muted} />
-                <T variant="caption" style={{ flex: 1 }}>
-                  {t('pandit.profile.changeHint')}
-                </T>
-              </View>
+            </Card>
+
+            <Card padded={false} style={{ gap: 0, overflow: 'hidden' }}>
+              <ListRow icon="create-outline" label={t('pandit.profile.editProfile')} onPress={() => router.push('/pandit-edit')} />
+              <ListRow
+                icon="key-outline"
+                label={t('pandit.profile.changePassword')}
+                onPress={() => router.push('/pandit-password')}
+                last
+              />
             </Card>
           </>
         )}
@@ -220,6 +230,5 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   tagText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.accent },
-  hint: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
   langHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

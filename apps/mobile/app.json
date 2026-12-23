@@ -27,7 +27,10 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "plugins": [
       "expo-router",
@@ -61,7 +64,16 @@
     },
     "extra": {
       "apiUrl": "https://poozari.com/api",
-      "siteUrl": "https://poozari.com"
-    }
+      "siteUrl": "https://poozari.com",
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "b9cc014c-0290-4ccd-bfb9-ae4195c83560"
+      }
+    },
+    "owner": "rahulrohewal"
   }
 }

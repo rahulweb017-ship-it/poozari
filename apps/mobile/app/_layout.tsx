@@ -83,6 +83,8 @@ function RootStack() {
       <Stack.Screen name="pandit" options={{ headerShown: false }} />
       <Stack.Screen name="login" options={{ headerShown: false, animation: 'slide_from_bottom' }} />
       <Stack.Screen name="pandit-login" options={{ headerShown: false }} />
+      <Stack.Screen name="pandit-edit" options={{ title: t('pandit.profile.editProfile') }} />
+      <Stack.Screen name="pandit-password" options={{ title: t('pandit.profile.changePassword') }} />
       <Stack.Screen name="puja/[slug]" options={{ headerShown: false }} />
       <Stack.Screen name="book/[slug]" options={{ title: t('common.screens.book') }} />
       <Stack.Screen name="booking/[id]" options={{ title: t('common.screens.bookingDetails') }} />
