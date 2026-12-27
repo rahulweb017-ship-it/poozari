@@ -236,7 +236,7 @@ function QuickAction({ icon, label, onPress }: { icon: IconName; label: string; 
       <View style={styles.quickIcon}>
         <Ionicons name={icon} size={20} color={colors.accent} />
       </View>
-      <T variant="caption" color={colors.foreground} center numberOfLines={2} style={{ fontFamily: fonts.semibold }}>
+      <T variant="caption" color={colors.foreground} center numberOfLines={2} maxFontSizeMultiplier={1.15} style={{ fontFamily: fonts.semibold }}>
         {label}
       </T>
     </Card>
@@ -252,8 +252,9 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: space.lg, gap: space.xl, marginTop: -36, paddingBottom: 40 },
   lift: { ...shadow.raised },
   currencies: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  quick: { flexDirection: 'row', gap: space.md },
-  quickItem: { flex: 1, alignItems: 'center', paddingVertical: space.lg, gap: 8, ...shadow.raised },
+  quick: { flexDirection: 'row', gap: space.sm },
+  // Narrow sides: four across leaves little room, and a long label would break mid-word.
+  quickItem: { flex: 1, alignItems: 'center', paddingVertical: space.lg, paddingHorizontal: space.xs, gap: 8, ...shadow.raised },
   quickIcon: {
     width: 44,
     height: 44,
